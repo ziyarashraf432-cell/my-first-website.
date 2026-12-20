@@ -1,306 +1,747 @@
-
-<!DOCTYPE html>
+E html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TailorBook</title>
+<title>TailorBook | Business Manager</title>
 
 <style>
+:root {
+  --navy: #17243b;
+  --navy2: #243653;
+  --gold: #d7a66a;
+  --bg: #f5f6f8;
+  --white: #ffffff;
+  --muted: #8992a3;
+  --green: #23845c;
+  --red: #c45151;
+}
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f4f5f9;
-  color: #20243a;
+  background: var(--bg);
+  color: #273247;
 }
+button, input, select { font: inherit; }
+button { cursor: pointer; border: 0; }
+.hidden { display: none !important; }
 
-header {
-  background: #18243b;
+.topbar {
+  background: var(--navy);
   color: white;
-  padding: 20px;
-  font-size: 23px;
-  font-weight: bold;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+.brand span { color: var(--gold); }
+.tagline { color: #c2c9d5; font-size: 12px; }
 
-header span { color: #f4bd72; }
-
-.container {
-  max-width: 950px;
-  margin: auto;
+.auth-wrap {
+  max-width: 440px;
+  margin: 55px auto;
   padding: 20px;
 }
-
-.auth, .dashboard {
+.auth-card {
   background: white;
-  padding: 25px;
-  border-radius: 14px;
-  box-shadow: 0 3px 15px #00000010;
-  margin-top: 20px;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #17243b12;
 }
+.auth-card h1 { margin: 0 0 8px; }
+.auth-card p { color: var(--muted); line-height: 1.5; }
 
-h2 { margin-top: 0; }
-
-input {
+.field { margin: 15px 0; }
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+.field input, .field select {
   width: 100%;
   padding: 13px;
-  margin: 8px 0 15px;
-  border: 1px solid #d8dce5;
-  border-radius: 8px;
-  font-size: 15px;
+  border: 1px solid #dfe3ea;
+  border-radius: 9px;
+  background: white;
 }
-
-button {
-  padding: 12px 17px;
-  background: #18243b;
+.primary {
+  background: var(--navy);
   color: white;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  margin: 4px;
-}
-
-button:hover { background: #304567; }
-
-.secondary {
-  background: #e9edf5;
-  color: #18243b;
-}
-
-.hidden { display: none; }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin: 20px 0;
-}
-
-.card {
-  background: #f1f3f8;
-  padding: 18px;
-  border-radius: 10px;
-}
-
-.card h3 {
-  font-size: 14px;
-  color: #68738a;
-}
-
-.card p {
-  font-size: 23px;
+  padding: 12px 17px;
+  border-radius: 9px;
   font-weight: bold;
-  margin-bottom: 0;
 }
-
-.section {
-  margin-top: 25px;
-  padding-top: 15px;
-  border-top: 1px solid #eee;
+.primary:hover { background: var(--navy2); }
+.gold { color: var(--gold); }
+.full { width: 100%; }
+.link {
+  background: none;
+  color: #365e9b;
+  padding: 5px;
 }
+.error { color: var(--red); font-size: 13px; }
 
-#message { color: #bd4242; }
+.app {
+  display: flex;
+  min-height: calc(100vh - 65px);
+}
+.sidebar {
+  width: 225px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: white;
+  padding: 24px 14px;
+}
+.shop-label {
+  color: #aeb9c9;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 12px;
+}
+.nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 14px;
+  margin: 4px 0;
+  border-radius: 9px;
+  color: #d5dce7;
+  background: transparent;
+}
+.nav-btn:hover, .nav-btn.active {
+  background: #30425e;
+  color: white;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+  max-width: 1250px;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+}
+.page-head h1 { margin: 0 0 6px; font-size: 26px; }
+.sub { color: var(--muted); font-size: 13px; }
 
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.stat, .panel {
+  background: white;
+  border-radius: 14px;
+  padding: 19px;
+  border: 1px solid #edf0f4;
+  box-shadow: 0 3px 12px #17243b06;
+}
+.stat-label { color: var(--muted); font-size: 13px; }
+.stat-value { font-size: 25px; font-weight: 800; margin-top: 12px; }
+.stat-icon { font-size: 22px; margin-bottom: 12px; }
+
+.panel { margin-top: 18px; }
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.panel h3 { margin: 0; font-size: 16px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 500px; }
+th, td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: left;
+  font-size: 13px;
+}
+th { color: var(--muted); font-weight: 600; }
+.empty {
+  padding: 25px 10px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pill {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #e8f5ee;
+  color: var(--green);
+  font-size: 11px;
+}
+.money { font-weight: bold; }
+.action {
+  background: #edf1f7;
+  color: var(--navy);
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.danger { color: var(--red); }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
 footer {
   text-align: center;
-  padding: 30px;
-  color: #8991a2;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 25px;
+}
+
+@media(max-width:800px) {
+  .app { display: block; }
+  .sidebar {
+    width: 100%;
+    padding: 9px;
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+  .shop-label { display: none; }
+  .nav-btn {
+    width: auto;
+    white-space: nowrap;
+    margin: 0;
+    padding: 11px 13px;
+  }
+  .main { padding: 18px 13px; }
+  .stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { padding: 14px; }
+  .stat-value { font-size: 21px; }
+  .two-col { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 
 <body>
 
-<header>✂️ Tailor<span>Book</span></header>
-
-<div class="container">
-
-  <div id="auth" class="auth">
-    <h2>Welcome to TailorBook 👋</h2>
-    <p>Manage your tailoring business easily.</p>
-
-    <div id="register">
-      <h3>Create your shop profile</h3>
-      <input id="shopName" placeholder="Shop name">
-      <input id="ownerName" placeholder="Owner name">
-      <input id="email" type="email" placeholder="Email address">
-      <button onclick="register()">Create profile</button>
-      <p>Already set up? <a href="#" onclick="showLogin()">Login</a></p>
-    </div>
-
-    <div id="login" class="hidden">
-      <h3>Welcome back!</h3>
-      <input id="loginEmail" type="email" placeholder="Your email">
-      <button onclick="login()">Continue to demo</button>
-      <p><a href="#" onclick="showRegister()">Create a shop profile</a></p>
-    </div>
-
-    <p id="message"></p>
+<header class="topbar">
+  <div>
+    <div class="brand">✂ Tailor<span>Book</span></div>
+    <div class="tagline">Your business, beautifully organised.</div>
   </div>
+  <div class="tagline">BUSINESS MANAGER</div>
+</header>
 
-  <div id="dashboard" class="dashboard hidden">
-    <h2 id="welcome">Your Dashboard</h2>
-    <p>Your tailoring business at a glance.</p>
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div style="font-size:35px">✂️</div>
+    <h1 id="authTitle">Welcome to TailorBook</h1>
+    <p id="authDescription">Create your shop profile and organise your business.</p>
 
-    <div class="cards">
-      <div class="card">
-        <h3>Customers</h3>
-        <p id="customerCount">0</p>
+    <div id="registerForm">
+      <div class="field">
+        <label>Shop name</label>
+        <input id="shopInput" placeholder="e.g. Royal Tailors">
       </div>
-      <div class="card">
-        <h3>Orders</h3>
-        <p id="orderCount">0</p>
+      <div class="field">
+        <label>Owner name</label>
+        <input id="ownerInput" placeholder="Your name">
       </div>
-      <div class="card">
-        <h3>Outstanding</h3>
-        <p id="balance">₹0</p>
+      <div class="field">
+        <label>Email address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com">
       </div>
+      <button class="primary full" onclick="register()">Create my shop →</button>
+      <p>Already have a demo profile?
+        <button class="link" onclick="showLogin()">Login</button>
+      </p>
     </div>
 
-    <div class="section">
-      <h3>Quick Actions</h3>
-      <button onclick="addCustomer()">+ Add Customer</button>
-      <button onclick="addOrder()">+ Add Order</button>
-      <button class="secondary" onclick="logout()">Logout</button>
+    <div id="loginForm" class="hidden">
+      <div class="field">
+        <label>Email address</label>
+        <input id="loginEmail" type="email" placeholder="Your registered email">
+      </div>
+      <button class="primary full" onclick="login()">Open my shop →</button>
+      <p>New here?
+        <button class="link" onclick="showRegister()">Create a profile</button>
+      </p>
     </div>
-
-    <div class="section">
-      <h3>Customer List</h3>
-      <div id="customers">No customers added yet.</div>
-    </div>
-
-    <div class="section">
-      <h3>Recent Orders</h3>
-      <div id="orders">No orders added yet.</div>
-    </div>
+    <p id="authError" class="error"></p>
   </div>
-
 </div>
 
-<footer>TailorBook © 2026 · Your business, organised.</footer>
+<div id="appScreen" class="app hidden">
+
+  <aside class="sidebar">
+    <div class="shop-label">WORKSPACE</div>
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button class="nav-btn" onclick="showPage('customers',this)">♙ Customers</button>
+    <button class="nav-btn" onclick="showPage('orders',this)">✂ Orders</button>
+    <button class="nav-btn" onclick="showPage('khata',this)">▤ Khata Book</button>
+    <button class="nav-btn" onclick="logout()">↪ Logout</button>
+  </aside>
+
+  <main class="main">
+
+    <section id="dashboardPage">
+      <div class="page-head">
+        <div>
+          <h1 id="helloShop">Dashboard</h1>
+          <div class="sub">Here is what's happening in your shop.</div>
+        </div>
+        <button class="primary" onclick="newOrder()">＋ New order</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-icon">♙</div>
+          <div class="stat-label">Total customers</div>
+          <div class="stat-value" id="statCustomers">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">✂️</div>
+          <div class="stat-label">Total orders</div>
+          <div class="stat-value" id="statOrders">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">₹</div>
+          <div class="stat-label">Total received</div>
+          <div class="stat-value" id="statReceived">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">◷</div>
+          <div class="stat-label">Pending balance</div>
+          <div class="stat-value" id="statPending">₹0</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Recent orders</h3>
+          <button class="link" onclick="showPage('orders')">View all →</button>
+        </div>
+        <div id="recentOrders"></div>
+      </div>
+    </section>
+
+    <section id="customersPage" class="hidden">
+      <div class="page-head">
+        <div>
+          <h1>Customers</h1>
+          <div class="sub">Keep all your customer details in one place.</div>
+        </div>
+        <button class="primary" onclick="newCustomer()">＋ Add customer</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Customer directory</h3></div>
+        <div id="customerTable"></div>
+      </div>
+    </section>
+
+    <section id="ordersPage" class="hidden">
+      <div class="page-head">
+        <div>
+          <h1>Orders</h1>
+          <div class="sub">Manage tailoring jobs and payments.</div>
+        </div>
+        <button class="primary" onclick="newOrder()">＋ New order</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>All orders</h3></div>
+        <div id="orderTable"></div>
+      </div>
+    </section>
+
+    <section id="khataPage" class="hidden">
+      <div class="page-head">
+        <div>
+          <h1>Khata Book</h1>
+          <div class="sub">Track customer balances and payments.</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Total billed</div>
+          <div class="stat-value" id="khataBilled">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Total received</div>
+          <div class="stat-value" id="khataReceived">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Still due</div>
+          <div class="stat-value" id="khataDue">₹0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Orders with dues</div>
+          <div class="stat-value" id="khataCount">0</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Outstanding balances</h3></div>
+        <div id="khataTable"></div>
+      </div>
+    </section>
+
+    <footer>TailorBook · Made for your business ✂️</footer>
+  </main>
+</div>
 
 <script>
 let shop = null;
 let customers = [];
 let orders = [];
 
-function showLogin() {
-  document.getElementById("register").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-  document.getElementById("message").textContent = "";
+function saveData() {
+  if (!shop) return;
+  localStorage.setItem("tailorbook_data", JSON.stringify({
+    shop, customers, orders
+  }));
+}
+
+function loadData() {
+  try {
+    const data = JSON.parse(localStorage.getItem("tailorbook_data"));
+    if (data && data.shop) {
+      shop = data.shop;
+      customers = data.customers || [];
+      orders = data.orders || [];
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function showError(message) {
+  document.getElementById("authError").textContent = message;
 }
 
 function showRegister() {
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("register").classList.remove("hidden");
-  document.getElementById("message").textContent = "";
+  document.getElementById("registerForm").classList.remove("hidden");
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("authTitle").textContent = "Create your shop";
+  document.getElementById("authDescription").textContent =
+    "Start organising your tailoring business.";
+  showError("");
+}
+
+function showLogin() {
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("authTitle").textContent = "Welcome back";
+  document.getElementById("authDescription").textContent =
+    "Enter your registered email to open your demo shop.";
+  showError("");
 }
 
 function register() {
-  const name = document.getElementById("shopName").value.trim();
-  const owner = document.getElementById("ownerName").value.trim();
-  const email = document.getElementById("email").value.trim();
+  const name = document.getElementById("shopInput").value.trim();
+  const owner = document.getElementById("ownerInput").value.trim();
+  const email = document.getElementById("emailInput").value.trim();
 
-  if (!name || !owner || !email) {
-    document.getElementById("message").textContent =
-      "Please fill in all three fields.";
+  if (!name || !owner || !email || !email.includes("@")) {
+    showError("Please enter a shop name, owner name and valid email.");
     return;
   }
 
   shop = { name, owner, email };
   customers = [];
   orders = [];
-  openDashboard();
+  saveData();
+  openApp();
 }
 
 function login() {
+  if (!loadData()) {
+    showError("No demo shop found. Please create a shop first.");
+    return;
+  }
   const email = document.getElementById("loginEmail").value.trim();
-
-  if (!shop || email.toLowerCase() !== shop.email.toLowerCase()) {
-    document.getElementById("message").textContent =
-      "No matching demo profile. Create a shop profile first.";
+  if (email.toLowerCase() !== shop.email.toLowerCase()) {
+    showError("That email does not match your demo shop.");
     return;
   }
-
-  openDashboard();
+  openApp();
 }
 
-function openDashboard() {
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("welcome").textContent =
-    "Welcome, " + shop.name + "!";
-  updateDashboard();
-}
-
-function addCustomer() {
-  const name = prompt("Enter customer name:");
-  if (!name || !name.trim()) return;
-
-  customers.push(name.trim());
-  updateDashboard();
-}
-
-function addOrder() {
-  if (customers.length === 0) {
-    alert("Add a customer first!");
-    return;
-  }
-
-  const customer = prompt("Customer name:");
-  if (!customer || !customers.includes(customer.trim())) {
-    alert("Enter a name from your customer list.");
-    return;
-  }
-
-  const amount = Number(prompt("Total order amount (₹):"));
-  if (!Number.isFinite(amount) || amount <= 0) {
-    alert("Enter a valid amount.");
-    return;
-  }
-
-  orders.push({ customer: customer.trim(), amount });
-  updateDashboard();
-}
-
-function updateDashboard() {
-  document.getElementById("customerCount").textContent =
-    customers.length;
-
-  document.getElementById("orderCount").textContent =
-    orders.length;
-
-  document.getElementById("balance").textContent =
-    "₹" + orders.reduce((sum, order) => sum + order.amount, 0);
-
-  document.getElementById("customers").innerHTML =
-    customers.length
-      ? customers.map(name => "<p>👤 " + escapeHTML(name) + "</p>").join("")
-      : "No customers added yet.";
-
-  document.getElementById("orders").innerHTML =
-    orders.length
-      ? orders.map(order =>
-          "<p>✂️ " + escapeHTML(order.customer) +
-          " — ₹" + order.amount + "</p>"
-        ).join("")
-      : "No orders added yet.";
-}
-
-function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
+function openApp() {
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  document.getElementById("helloShop").textContent = "Hello, " + shop.owner + "!";
+  render();
+  showPage("dashboard");
 }
 
 function logout() {
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
   showLogin();
 }
+
+function showPage(page, button) {
+  ["dashboard","customers","orders","khata"].forEach(name => {
+    document.getElementById(name + "Page").classList.add("hidden");
+  });
+  document.getElementById(page + "Page").classList.remove("hidden");
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  else {
+    const index = ["dashboard","customers","orders","khata"].indexOf(page);
+    document.querySelectorAll(".nav-btn")[index].classList.add("active");
+  }
+}
+
+function newCustomer() {
+  const name = prompt("Customer full name:");
+  if (!name || !name.trim()) return;
+  const phone = prompt("Phone number (optional):") || "";
+  customers.push({
+    id: Date.now(),
+    name: name.trim(),
+    phone: phone.trim()
+  });
+  saveData();
+  render();
+}
+
+function newOrder() {
+  if (!customers.length) {
+    alert("Add a customer before creating an order.");
+    showPage("customers");
+    return;
+  }
+
+  const list = customers.map((c,i) => (i+1) + ". " + c.name).join("\n");
+  const choice = Number(prompt("Choose customer number:\n" + list));
+  if (!Number.isInteger(choice) || choice < 1 || choice > customers.length) return;
+
+  const customer = customers[choice-1];
+  const item = prompt("What is being stitched? e.g. Shirt, Suit, Dress");
+  if (!item || !item.trim()) return;
+
+  const total = Number(prompt("Total price (₹):"));
+  if (!Number.isFinite(total) || total <= 0) {
+    alert("Enter a valid total price.");
+    return;
+  }
+
+  let paid = Number(prompt("Advance received (₹):", "0"));
+  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+    alert("Advance must be between ₹0 and the total price.");
+    return;
+  }
+
+  const delivery = prompt("Expected delivery date (optional):") || "";
+
+  orders.push({
+    id: Date.now(),
+    customerId: customer.id,
+    customer: customer.name,
+    item: item.trim(),
+    total,
+    paid,
+    delivery,
+    status: "In progress"
+  });
+
+  saveData();
+  render();
+  alert("Order added successfully!");
+}
+
+function recordPayment(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+
+  const due = order.total - order.paid;
+  if (due <= 0) {
+    alert("This order is already fully paid.");
+    return;
+  }
+
+  const amount = Number(prompt("Remaining balance: ₹" + due +
+    "\nEnter payment received (₹):"));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > due) {
+    alert("Enter a valid payment amount not exceeding the balance.");
+    return;
+  }
+
+  order.paid += amount;
+  saveData();
+  render();
+}
+
+function changeStatus(id) {
+  const order = orders.find(o => o.id === id);
+  if (!order) return;
+  const statuses = ["In progress", "Ready", "Delivered"];
+  const choice = prompt("Choose status:\n1. In progress\n2. Ready\n3. Delivered");
+  if (!["1","2","3"].includes(choice)) return;
+  order.status = statuses[Number(choice)-1];
+  saveData();
+  render();
+}
+
+function money(value) {
+  return "₹" + Number(value).toLocaleString("en-IN");
+}
+
+function table(headers, rows) {
+  if (!rows.length) return '<div class="empty">Nothing here yet. Add your first record!</div>';
+  return '<div class="table-wrap"><table><thead><tr>' +
+    headers.map(h => "<th>" + h + "</th>").join("") +
+    '</tr></thead><tbody>' + rows.join("") +
+    '</tbody></table></div>';
+}
+
+function render() {
+  const billed = orders.reduce((s,o) => s + o.total, 0);
+  const received = orders.reduce((s,o) => s + o.paid, 0);
+  const due = billed - received;
+
+  document.getElementById("statCustomers").textContent = customers.length;
+  document.getElementById("statOrders").textContent = orders.length;
+  document.getElementById("statReceived").textContent = money(received);
+  document.getElementById("statPending").textContent = money(due);
+
+  document.getElementById("khataBilled").textContent = money(billed);
+  document.getElementById("khataReceived").textContent = money(received);
+  document.getElementById("khataDue").textContent = money(due);
+  document.getElementById("khataCount").textContent =
+    orders.filter(o => o.total > o.paid).length;
+
+  const customerRows = customers.map(c =>
+    "<tr><td><b>" + safe(c.name) + "</b></td><td>" +
+    (safe(c.phone) || "—") + "</td><td>" +
+    money(orders.filter(o => o.customerId === c.id)
+      .reduce((s,o) => s + o.total - o.paid, 0)) +
+    "</td></tr>"
+  );
+
+  document.getElementById("customerTable").innerHTML = table(
+    ["Customer","Phone","Outstanding"], customerRows
+  );
+
+  const orderRows = orders.slice().reverse().map(o =>
+    "<tr><td><b>" + safe(o.customer) + "</b></td><td>" +
+    safe(o.item) + "</td><td>" + money(o.total) +
+    "</td><td>" + money(o.paid) + "</td><td>" +
+    money(o.total-o.paid) + "</td><td><span class='pill'>" +
+    safe(o.status) + "</span></td><td>" +
+    "<button class='action' onclick='recordPayment(" + o.id + ")'>Payment</button> " +
+    "<button class='action' onclick='changeStatus(" + o.id + ")'>Status</button>" +
+    "</td></tr>"
+  );
+
+  document.getElementById("orderTable").innerHTML = table(
+    ["Customer","Item","Total","Paid","Due","Status","Actions"], orderRows
+  );
+
+  document.getElementById("recentOrders").innerHTML = table(
+    ["Customer","Item","Total","Due"],
+    orders.slice(-5).reverse().map(o =>
+      "<tr><td>" + safe(o.customer) + "</td><td>" +
+      safe(o.item) + "</td><td>" + money(o.total) +
+      "</td><td>" + money(o.total-o.paid) + "</td></tr>"
+    )
+  );
+
+  document.getElementById("khataTable").innerHTML = table(
+    ["Customer","Order","Total","Paid","Remaining"],
+    orders.filter(o => o.total > o.paid).slice().reverse().map(o =>
+      "<tr><td>" + safe(o.customer) + "</td><td>" +
+      safe(o.item) + "</td><td>" + money(o.total) +
+      "</td><td>" + money(o.paid) + "</td><td class='money danger'>" +
+      money(o.total-o.paid) + "</td></tr>"
+    )
+  );
+}
+
+function safe(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+if (loadData()) showLogin();
 </script>
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TailorBook | Business Manager</title>
+
+<style>
+:root {
+  --navy: #17243b;
+  --navy2: #243653;
+  --gold: #d7a66a;
+  --bg: #f5f6f8;
+  --white: #ffffff;
+  --muted: #8992a3;
+  --green: #23845c;
+  --red: #c45151;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: #273247;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; border: 0; }
+.hidden { display: none !important; }
+
+.topbar {
+  background: var(--navy);
+  color: white;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+.brand span { color: var(--gold); }
+.tagline { color: #c2c9d5; font-size: 12px; }
+
+.auth-wrap {
+  max-width: 440px;
+  margin: 55px auto;
+  padding: 20px;
+}
+.auth-card {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 10px 35px #17243b12;
+}
+.auth-card h1 { margin: 0 0 8px; }
+.auth-card p { color: var(--muted); line-height: 1.5; }
+
+.field { margin: 15px 0; }
+.field label {
+  display: block;
+  font-size:
