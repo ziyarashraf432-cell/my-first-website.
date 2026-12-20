@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gaming Legends</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080b18;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+header {
+    padding: 22px;
+    background: #11182d;
+    border-bottom: 2px solid #00eaff;
+}
+
+header h1 {
+    color: #00eaff;
+    margin: 0;
+    letter-spacing: 3px;
+}
+
+nav {
+    padding: 18px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+.hero {
+    padding: 65px 15px;
+    background: linear-gradient(135deg, #151d42, #35105c);
+}
+
+.hero h2 {
+    font-size: 36px;
+    color: #00eaff;
+}
+
+.hero p {
+    color: #ccc;
+}
+
+button {
+    background: #00eaff;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: white;
+    transform: scale(1.05);
+}
+
+.games {
+    padding: 30px 15px;
+}
+
+.game {
+    background: #151d32;
+    padding: 25px;
+    margin: 15px auto;
+    max-width: 350px;
+    border-radius: 15px;
+    border: 1px solid #293c64;
+}
+
+.game h3 {
+    color: #00eaff;
+}
+
+footer {
+    padding: 20px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>GAMING LEGENDS</h1>
+    <p>ENTER THE NEXT LEVEL</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#games">Games</a>
+    <a href="#about">About</a>
+</nav>
+
+<section class="hero" id="home">
+    <h2>WELCOME GAMER!</h2>
+
+    <p>Your ultimate gaming destination.</p>
+
+    <button onclick="welcome()">
+        ENTER NOW
+    </button>
+</section>
+
+<section class="games" id="games">
+
+    <h2>POPULAR GAMES</h2>
+
+    <div class="game">
+        <h3>MINECRAFT</h3>
+        <p>Build. Explore. Survive.</p>
+        <button onclick="play('Minecraft')">
+            Explore
+        </button>
+    </div>
+
+    <div class="game">
+        <h3>CLASH OF CLANS</h3>
+        <p>Build your village. Fight battles.</p>
+        <button onclick="play('Clash of Clans')">
+            Explore
+        </button>
+    </div>
+
+    <div class="game">
+        <h3>FREE FIRE</h3>
+        <p>Enter the battlefield.</p>
+        <button onclick="play('Free Fire')">
+            Explore
+        </button>
+    </div>
+
+</section>
+
+<section id="about">
+    <h2>ABOUT US</h2>
+    <p>Created by a beginner web developer!</p>
+</section>
+
+<footer>
+    © 2026 Gaming Legends
+</footer>
+
+<script>
+function welcome() {
+    alert("Welcome to Gaming Legends!");
+}
+
+function play(game) {
+    alert("You selected " + game + "!");
+}
+</script>
+
+</body>
+</html>
