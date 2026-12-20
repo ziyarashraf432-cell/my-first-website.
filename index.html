@@ -4,426 +4,1030 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TailorBook | Business Manager</title>
+
 <style>
-:root{--navy:#17243b;--navy2:#243653;--gold:#d7a66a;--bg:#f5f6f8;--white:#fff;--muted:#8992a3;--green:#23845c;--red:#c45151}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#273247}
-button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
-.topbar{background:var(--navy);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:24px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--gold)}.tagline{color:#c2c9d5;font-size:12px}
-.auth-wrap{max-width:440px;margin:45px auto;padding:20px}.auth-card{background:#fff;padding:28px;border-radius:18px;box-shadow:0 10px 35px #17243b12}
-.auth-card h1{margin:0 0 8px}.auth-card p{color:var(--muted);line-height:1.5}
-.field{margin:15px 0}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
-.field input,.field select{width:100%;padding:13px;border:1px solid #dfe3ea;border-radius:9px;background:#fff}
-.primary{background:var(--navy);color:#fff;padding:12px 17px;border-radius:9px;font-weight:bold}.primary:hover{background:var(--navy2)}
-.full{width:100%}.link{background:none;color:#365e9b;padding:5px}.error{color:var(--red);font-size:13px}.success{color:var(--green);font-size:13px}
-.app{display:flex;min-height:calc(100vh - 65px)}.sidebar{width:225px;flex-shrink:0;background:var(--navy);color:#fff;padding:24px 14px}
-.shop-label{color:#aeb9c9;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:8px 12px}
-.nav-btn{display:block;width:100%;text-align:left;padding:13px 14px;margin:4px 0;border-radius:9px;color:#d5dce7;background:transparent}
-.nav-btn:hover,.nav-btn.active{background:#30425e;color:#fff}.main{flex:1;min-width:0;padding:28px;max-width:1250px}
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:23px}
-.page-head h1{margin:0 0 6px;font-size:26px}.sub{color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.stat,.panel{background:#fff;border-radius:14px;padding:19px;border:1px solid #edf0f4;box-shadow:0 3px 12px #17243b06}
-.stat-label{color:var(--muted);font-size:13px}.stat-value{font-size:25px;font-weight:800;margin-top:12px}.stat-icon{font-size:22px;margin-bottom:12px}
-.panel{margin-top:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.panel h3{margin:0;font-size:16px}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{padding:13px 10px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}
-th{color:var(--muted);font-weight:600}.empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:14px}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#e8f5ee;color:var(--green);font-size:11px}
-.money{font-weight:bold}.action{background:#edf1f7;color:var(--navy);padding:8px 11px;border-radius:7px;font-size:12px}
-.danger{color:var(--red)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:17px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
-.notice{padding:10px 12px;border-radius:9px;background:#fff8e9;color:#76521d;font-size:12px;line-height:1.5;margin:12px 0}
-@media(max-width:800px){.app{display:block}.sidebar{width:100%;padding:9px;display:flex;overflow-x:auto;gap:5px}.shop-label{display:none}.nav-btn{width:auto;white-space:nowrap;margin:0;padding:11px 13px}.main{padding:18px 13px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:14px}.stat-value{font-size:21px}.two-col{grid-template-columns:1fr}}
+:root {
+  --navy: #17243b;
+  --navy2: #243653;
+  --gold: #d7a66a;
+  --bg: #f5f6f8;
+  --white: #ffffff;
+  --text: #263247;
+  --muted: #788397;
+  --border: #e6e9ef;
+  --green: #198754;
+  --red: #dc3545;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.brand {
+  color: var(--gold);
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: .5px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: var(--navy);
+}
+
+.auth-card {
+  background: var(--white);
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 12px 35px #0002;
+}
+
+.auth-card h2 {
+  margin: 25px 0 8px;
+  color: var(--navy);
+}
+
+.auth-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.field {
+  margin-top: 17px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: white;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--gold);
+}
+
+.primary-btn {
+  background: var(--navy);
+  color: white;
+  padding: 13px 18px;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 20px;
+  font-weight: bold;
+}
+
+.primary-btn:hover {
+  background: var(--navy2);
+}
+
+.text-btn {
+  background: none;
+  color: var(--navy);
+  font-size: 13px;
+  margin-top: 16px;
+  text-decoration: underline;
+}
+
+.auth-message {
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.topbar {
+  background: var(--navy);
+  color: white;
+  padding: 17px 20px;
+}
+
+.topbar-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.topbar .brand {
+  font-size: 23px;
+}
+
+.logout-btn {
+  background: var(--gold);
+  color: var(--navy);
+  padding: 10px 15px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.welcome {
+  margin: 25px 0;
+}
+
+.welcome h2 {
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.stat-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat-card h3 {
+  color: var(--navy);
+  font-size: 23px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 20px;
+  padding-bottom: 5px;
+}
+
+.tab-btn {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--border);
+  padding: 11px 16px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  background: var(--navy);
+  color: white;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel h3 {
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 15px;
+}
+
+.action-btn {
+  background: var(--navy);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.item {
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 9px;
+  margin-top: 10px;
+}
+
+.item strong {
+  color: var(--navy);
+}
+
+.item small {
+  color: var(--muted);
+  display: block;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 15px 0;
+  font-size: 14px;
+}
+
+.danger-btn {
+  background: #fff0f0;
+  color: var(--red);
+  padding: 8px 11px;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #fff3df;
+  color: #9b641c;
+  margin-top: 7px;
+}
+
+.status.done {
+  background: #e4f5eb;
+  color: var(--green);
+}
+
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    padding: 14px;
+  }
+
+  .auth-card {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 400px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 <body>
-<header class="topbar">
-<div><div class="brand">✂ Tailor<span>Book</span></div><div class="tagline">Your business, beautifully organised.</div></div>
-<div class="tagline">BUSINESS MANAGER</div>
-</header>
+  
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand">TailorBook</div>
+    <div class="subtitle">Your tailoring business, organised.</div>
 
-<div id="authScreen" class="auth-wrap">
-<div class="auth-card">
-<div style="font-size:35px">✂️</div>
-<h1 id="authTitle">Welcome to TailorBook</h1>
-<p id="authDescription">Create your shop profile and organise your business.</p>
+    <div id="loginForm">
+      <h2>Welcome back</h2>
+      <p>Sign in to manage your tailoring business.</p>
 
-<div id="registerForm">
-<div class="field"><label>Shop name</label><input id="shopInput" autocomplete="organization" placeholder="e.g. Royal Tailors"></div>
-<div class="field"><label>Owner name</label><input id="ownerInput" autocomplete="name" placeholder="Your name"></div>
-<div class="field"><label>Email address</label><input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label>Password (at least 6 characters)</label><input id="passwordInput" type="password" autocomplete="new-password" placeholder="Create a password"></div>
-<button id="registerButton" class="primary full" onclick="register()">Create my shop →</button>
-<p>Already registered? <button class="link" onclick="showLogin()">Login</button></p>
+      <div class="field">
+        <label>Email address</label>
+        <input id="loginEmail" type="email" placeholder="Enter your email">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter your password">
+      </div>
+
+      <button class="primary-btn" onclick="login()">Sign In</button>
+      <button class="text-btn" onclick="showRegister()">Create a new account</button>
+      <br>
+      <button class="text-btn" onclick="resetPassword()">Forgot password?</button>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <h2>Create account</h2>
+      <p>Set up your TailorBook business account.</p>
+
+      <div class="field">
+        <label>Your name</label>
+        <input id="registerName" type="text" placeholder="Enter your name">
+      </div>
+
+      <div class="field">
+        <label>Shop name</label>
+        <input id="registerShop" type="text" placeholder="Enter shop name">
+      </div>
+
+      <div class="field">
+        <label>Email address</label>
+        <input id="registerEmail" type="email" placeholder="Enter your email">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input id="registerPassword" type="password" placeholder="At least 6 characters">
+      </div>
+
+      <button class="primary-btn" onclick="register()">Create Account</button>
+      <button class="text-btn" onclick="showLogin()">Already have an account? Sign in</button>
+    </div>
+
+    <div id="authMessage" class="auth-message"></div>
+  </div>
 </div>
 
-<div id="loginForm" class="hidden">
-<div class="field"><label>Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Your registered email"></div>
-<div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div>
-<button id="loginButton" class="primary full" onclick="login()">Open my shop →</button>
-<p><button class="link" onclick="resetPassword()">Forgot password?</button></p>
-<p>New here? <button class="link" onclick="showRegister()">Create a profile</button></p>
-</div>
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand">TailorBook</div>
+        <div class="subtitle" style="color:#dce1ea">Business Manager</div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
 
-<p id="authError" class="error" role="alert"></p>
-<p id="authSuccess" class="success" role="status"></p>
-<div class="notice">TailorBook uses email/password sign-in and an email verification link. Phone OTP is not enabled in this version.</div>
-</div>
-</div>
+  <main class="container">
+    <section class="welcome">
+      <h2 id="welcomeTitle">Welcome!</h2>
+      <p class="subtitle" id="shopSubtitle">Manage your shop with ease.</p>
+    </section>
 
-<div id="appScreen" class="app hidden">
-<aside class="sidebar">
-<div class="shop-label">WORKSPACE</div>
-<button class="nav-btn active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
-<button class="nav-btn" onclick="showPage('customers',this)">♙ Customers</button>
-<button class="nav-btn" onclick="showPage('orders',this)">✂ Orders</button>
-<button class="nav-btn" onclick="showPage('khata',this)">▤ Khata Book</button>
-<button class="nav-btn" onclick="logout()">↪ Logout</button>
-</aside>
+    <section class="stats">
+      <div class="stat-card">
+        <p>Total Customers</p>
+        <h3 id="totalCustomers">0</h3>
+      </div>
 
-<main class="main">
-<section id="dashboardPage">
-<div class="page-head">
-<div><h1 id="helloShop">Dashboard</h1><div class="sub">Here is what's happening in your shop.</div></div>
-<button class="primary" onclick="newOrder()">＋ New order</button>
+      <div class="stat-card">
+        <p>Total Orders</p>
+        <h3 id="totalOrders">0</h3>
+      </div>
+
+      <div class="stat-card">
+        <p>Money Received</p>
+        <h3 id="totalReceived">₹0</h3>
+      </div>
+
+      <div class="stat-card">
+        <p>Pending Balance</p>
+        <h3 id="totalPending">₹0</h3>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="showTab('dashboard',this)">Dashboard</button>
+      <button class="tab-btn" onclick="showTab('customers',this)">Customers</button>
+      <button class="tab-btn" onclick="showTab('orders',this)">Orders</button>
+      <button class="tab-btn" onclick="showTab('khata',this)">Khata</button>
+    </nav>
+
+    <section id="dashboardTab">
+      <div class="panel">
+        <h3>Business Overview</h3>
+        <p class="subtitle">Your latest business information will appear here.</p>
+        <div id="recentOrders"></div>
+      </div>
+    </section>
+
+    <section id="customersTab" class="hidden">
+      <div class="panel">
+        <h3>Add New Customer</h3>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Customer Name</label>
+            <input id="customerName" type="text" placeholder="Customer name">
+          </div>
+
+          <div class="field">
+            <label>Phone Number</label>
+            <input id="customerPhone" type="tel" placeholder="Phone number">
+          </div>
+        </div>
+
+        <button class="action-btn" onclick="addCustomer()">Add Customer</button>
+      </div>
+
+      <div class="panel">
+        <h3>Customer Directory</h3>
+        <div id="customerList"></div>
+      </div>
+    </section>
+
+    <section id="ordersTab" class="hidden">
+      <div class="panel">
+        <h3>Create New Order</h3>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Customer</label>
+            <select id="orderCustomer">
+              <option value="">Select customer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Clothing Item</label>
+            <input id="orderItem" type="text" placeholder="e.g. Shirt, Suit">
+          </div>
+
+          <div class="field">
+            <label>Total Price (₹)</label>
+            <input id="orderTotal" type="number" min="0" placeholder="Total price">
+          </div>
+
+          <div class="field">
+            <label>Advance Received (₹)</label>
+            <input id="orderAdvance" type="number" min="0" placeholder="Advance amount">
+          </div>
+
+          <div class="field">
+            <label>Delivery Date</label>
+            <input id="orderDate" type="date">
+          </div>
+        </div>
+
+        <button class="action-btn" onclick="addOrder()">Create Order</button>
+      </div>
+
+      <div class="panel">
+        <h3>All Orders</h3>
+        <div id="orderList"></div>
+      </div>
+    </section>
+
+    <section id="khataTab" class="hidden">
+      <div class="panel">
+        <h3>Customer Khata</h3>
+        <p class="subtitle">Track outstanding payments and received amounts.</p>
+        <div id="khataList"></div>
+      </div>
+    </section>
+
+  </main>
 </div>
-<div class="stats">
-<div class="stat"><div class="stat-icon">♙</div><div class="stat-label">Total customers</div><div class="stat-value" id="statCustomers">0</div></div>
-<div class="stat"><div class="stat-icon">✂️</div><div class="stat-label">Total orders</div><div class="stat-value" id="statOrders">0</div></div>
-<div class="stat"><div class="stat-icon">₹</div><div class="stat-label">Total received</div><div class="stat-value" id="statReceived">₹0</div></div>
-<div class="stat"><div class="stat-icon">◷</div><div class="stat-label">Pending balance</div><div class="stat-value" id="statPending">₹0</div></div>
-</div>
-<div class="panel"><div class="panel-head"><h3>Recent orders</h3><button class="link" onclick="showPage('orders')">View all →</button></div><div id="recentOrders"></div></div>
-</section>
-
-<section id="customersPage" class="hidden">
-<div class="page-head"><div><h1>Customers</h1><div class="sub">Keep all your customer details in one place.</div></div><button class="primary" onclick="newCustomer()">＋ Add customer</button></div>
-<div class="panel"><div class="panel-head"><h3>Customer directory</h3></div><div id="customerTable"></div></div>
-</section>
-
-<section id="ordersPage" class="hidden">
-<div class="page-head"><div><h1>Orders</h1><div class="sub">Manage tailoring jobs and payments.</div></div><button class="primary" onclick="newOrder()">＋ New order</button></div>
-<div class="panel"><div class="panel-head"><h3>All orders</h3></div><div id="orderTable"></div></div>
-</section>
-
-<section id="khataPage" class="hidden">
-<div class="page-head"><div><h1>Khata Book</h1><div class="sub">Track customer balances and payments.</div></div></div>
-<div class="stats">
-<div class="stat"><div class="stat-label">Total billed</div><div class="stat-value" id="khataBilled">₹0</div></div>
-<div class="stat"><div class="stat-label">Total received</div><div class="stat-value" id="khataReceived">₹0</div></div>
-<div class="stat"><div class="stat-label">Still due</div><div class="stat-value" id="khataDue">₹0</div></div>
-<div class="stat"><div class="stat-label">Orders with dues</div><div class="stat-value" id="khataCount">0</div></div>
-</div>
-<div class="panel"><div class="panel-head"><h3>Outstanding balances</h3></div><div id="khataTable"></div></div>
-</section>
-<footer>TailorBook · Made for your business ✂️</footer>
-</main>
-</div>
-
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
-apiKey: "AIzaSyDRRgElEUino_5afDPZBM80U8YkUcf6o0A",
-authDomain: "tailorbook-3d562.firebaseapp.com",
-projectId: "tailorbook-3d562",
-storageBucket: "tailorbook-3d562.firebasestorage.app",
-messagingSenderId: "448601868920",
-appId: "1:448601868920:web:8680257343a7b8d"
+  apiKey: "AIzaSyDRRgElEUino_5afDPZBM80U8YkUcf6o0A",
+  authDomain: "tailorbook-3d562.firebaseapp.com",
+  projectId: "tailorbook-3d562",
+  storageBucket: "tailorbook-3d562.firebasestorage.app",
+  messagingSenderId: "448601868920",
+  appId: "1:448601868920:web:8680257343a7b8d"
 };
 
-let auth, db, currentUser = null, shop = null, customers = [], orders = [];
-
-try {
 firebase.initializeApp(firebaseConfig);
-auth = firebase.auth();
-db = firebase.firestore();
-} catch(error) {
-console.error(error);
-showError("Firebase could not start. Check your Firebase configuration and reload.");
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+
+let shopData = {
+  shopName: "",
+  ownerName: "",
+  customers: [],
+  orders: []
+};
+
+function setMessage(message, color = "#dc3545") {
+  const box = document.getElementById("authMessage");
+  box.textContent = message;
+  box.style.color = color;
 }
 
-function showError(message) {
-document.getElementById("authError").textContent = message || "";
-document.getElementById("authSuccess").textContent = "";
-}
-function showSuccess(message) {
-document.getElementById("authSuccess").textContent = message || "";
-document.getElementById("authError").textContent = "";
-}
-function setBusy(isBusy) {
-document.getElementById("registerButton").disabled = isBusy;
-document.getElementById("loginButton").disabled = isBusy;
-document.getElementById("registerButton").textContent = isBusy ? "Please wait…" : "Create my shop →";
-document.getElementById("loginButton").textContent = isBusy ? "Please wait…" : "Open my shop →";
-}
-function showRegister() {
-document.getElementById("registerForm").classList.remove("hidden");
-document.getElementById("loginForm").classList.add("hidden");
-document.getElementById("authTitle").textContent = "Create your shop";
-document.getElementById("authDescription").textContent = "Start organising your tailoring business.";
-showError("");
-}
 function showLogin() {
-document.getElementById("registerForm").classList.add("hidden");
-document.getElementById("loginForm").classList.remove("hidden");
-document.getElementById("authTitle").textContent = "Welcome back";
-document.getElementById("authDescription").textContent = "Sign in with your verified email address.";
-showError("");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+  setMessage("");
 }
-function friendlyError(error) {
-const messages = {
-"auth/email-already-in-use":"This email already has an account. Please log in.",
-"auth/invalid-email":"Please enter a valid email address.",
-"auth/weak-password":"Choose a stronger password with at least 6 characters.",
-"auth/user-not-found":"No account was found for this email.",
-"auth/wrong-password":"The password is incorrect.",
-"auth/invalid-credential":"Email or password is incorrect.",
-"auth/too-many-requests":"Too many attempts. Please wait a while and try again.",
-"auth/network-request-failed":"Network error. Check your internet connection.",
-"permission-denied":"Firestore permission denied. Check the Firestore Security Rules."
-};
-return messages[error.code] || error.message || "Something went wrong. Please try again.";
+
+function showRegister() {
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+  setMessage("");
 }
 
 async function register() {
-const name = document.getElementById("shopInput").value.trim();
-const owner = document.getElementById("ownerInput").value.trim();
-const email = document.getElementById("emailInput").value.trim().toLowerCase();
-const password = document.getElementById("passwordInput").value;
+  const name = document.getElementById("registerName").value.trim();
+  const shop = document.getElementById("registerShop").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
 
-if(!name || !owner || !email || !password) return showError("Please complete every field.");
-if(password.length < 6) return showError("Password must contain at least 6 characters.");
-if(!auth || !db) return showError("Firebase is not ready. Check your configuration.");
+  if (!name || !shop || !email || !password) {
+    return setMessage("Please fill in all fields.");
+  }
 
-setBusy(true);
-try {
-const credential = await auth.createUserWithEmailAndPassword(email,password);
-const newShop = {name,owner,email,createdAt:new Date().toISOString()};
+  if (password.length < 6) {
+    return setMessage("Password must be at least 6 characters.");
+  }
 
-await db.collection("users").doc(credential.user.uid).set({
-shop:newShop,
-customers:[],
-orders:[],
-updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-});
+  try {
+    setMessage("Creating your account...", "#243653");
 
-await credential.user.sendEmailVerification();
-await auth.signOut();
+    const credential = await auth.createUserWithEmailAndPassword(
+      email,
+      password
+    );
 
-document.getElementById("loginEmail").value = email;
-document.getElementById("loginPassword").value = "";
-showLogin();
-showSuccess("Account created! Verify your email using the link sent to your inbox, then log in.");
-} catch(error) {
-showError(friendlyError(error));
-} finally {
-setBusy(false);
-}
+    await db.collection("users").doc(credential.user.uid).set({
+      ownerName: name,
+      shopName: shop,
+      customers: [],
+      orders: [],
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await credential.user.sendEmailVerification();
+    await auth.signOut();
+
+    showLogin();
+    setMessage(
+      "Account created! Please verify your email using the link we sent you, then sign in.",
+      "#198754"
+    );
+
+  } catch (error) {
+    setMessage(error.message);
+  }
 }
 
 async function login() {
-const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-const password = document.getElementById("loginPassword").value;
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-if(!email || !password) return showError("Please enter your email and password.");
-if(!auth || !db) return showError("Firebase is not ready. Check your configuration.");
+  if (!email || !password) {
+    return setMessage("Enter your email and password.");
+  }
 
-setBusy(true);
-try {
-const credential = await auth.signInWithEmailAndPassword(email,password);
-await credential.user.reload();
-const user = auth.currentUser;
+  try {
+    setMessage("Signing in...", "#243653");
 
-if(!user.emailVerified) {
-try { await user.sendEmailVerification(); } catch(e) {}
-await auth.signOut();
-showError("Please verify your email using the link sent to your inbox.");
-return;
-}
+    const credential = await auth.signInWithEmailAndPassword(
+      email,
+      password
+    );
 
-currentUser = user;
-await loadCloudData();
-openApp();
-} catch(error) {
-showError(friendlyError(error));
-if(auth.currentUser) await auth.signOut().catch(()=>{});
-} finally {
-setBusy(false);
-}
+    if (!credential.user.emailVerified) {
+      await credential.user.sendEmailVerification();
+      await auth.signOut();
+
+      return setMessage(
+        "Please verify your email first. A verification email has been sent."
+      );
+    }
+
+  } catch (error) {
+    setMessage(error.message);
+  }
 }
 
 async function resetPassword() {
-const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-if(!email) return showError("Enter your email address first, then tap Forgot password.");
-try {
-await auth.sendPasswordResetEmail(email);
-showSuccess("Password reset email sent. Check your inbox.");
-} catch(error) {
-showError(friendlyError(error));
-}
-}
+  const email = document.getElementById("loginEmail").value.trim();
 
-async function loadCloudData() {
-const ref = db.collection("users").doc(currentUser.uid);
-const snap = await ref.get();
-if(!snap.exists) throw new Error("Your shop profile was not found in cloud storage.");
+  if (!email) {
+    return setMessage("Enter your email address first.");
+  }
 
-const data = snap.data();
-shop = data.shop || null;
-customers = Array.isArray(data.customers) ? data.customers : [];
-orders = Array.isArray(data.orders) ? data.orders : [];
-
-if(!shop) throw new Error("Your shop profile is incomplete.");
-}
-
-async function saveData() {
-if(!currentUser || !shop) return;
-try {
-await db.collection("users").doc(currentUser.uid).set({
-shop,
-customers,
-orders,
-updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-},{merge:true});
-} catch(error) {
-alert("Could not save to cloud: " + friendlyError(error));
-}
-}
-
-function openApp() {
-document.getElementById("authScreen").classList.add("hidden");
-document.getElementById("appScreen").classList.remove("hidden");
-document.getElementById("helloShop").textContent = "Hello, " + (shop.owner || "there") + "!";
-render();
-showPage("dashboard");
+  try {
+    await auth.sendPasswordResetEmail(email);
+    setMessage("Password reset email sent!", "#198754");
+  } catch (error) {
+    setMessage(error.message);
+  }
 }
 
 async function logout() {
-try { await auth.signOut(); } catch(error) { alert(friendlyError(error)); }
-currentUser = null;
-shop = null;
-customers = [];
-orders = [];
-document.getElementById("appScreen").classList.add("hidden");
-document.getElementById("authScreen").classList.remove("hidden");
-document.getElementById("loginPassword").value = "";
-showLogin();
+  await auth.signOut();
 }
 
-function showPage(page,button) {
-["dashboard","customers","orders","khata"].forEach(name => document.getElementById(name+"Page").classList.add("hidden"));
-document.getElementById(page+"Page").classList.remove("hidden");
-document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-if(button) button.classList.add("active");
-else document.querySelectorAll(".nav-btn")[["dashboard","customers","orders","khata"].indexOf(page)].classList.add("active");
+async function loadData() {
+  const ref = db.collection("users").doc(currentUser.uid);
+  const snapshot = await ref.get();
+
+  if (!snapshot.exists) {
+    throw new Error("Your business data could not be found.");
+  }
+
+  shopData = snapshot.data();
+
+  shopData.customers = Array.isArray(shopData.customers)
+    ? shopData.customers : [];
+
+  shopData.orders = Array.isArray(shopData.orders)
+    ? shopData.orders : [];
+
+  render();
 }
 
-function newCustomer() {
-const name = prompt("Customer full name:");
-if(!name || !name.trim()) return;
-const phone = prompt("Phone number (optional):") || "";
-customers.push({id:Date.now(),name:name.trim(),phone:phone.trim()});
-render();
-saveData();
+async function saveData() {
+  if (!currentUser) {
+    throw new Error("You are not signed in.");
+  }
+
+  await db.collection("users").doc(currentUser.uid).set({
+    ...shopData,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
 }
 
-function newOrder() {
-if(!customers.length) {
-alert("Add a customer before creating an order.");
-showPage("customers");
-return;
-}
-const list = customers.map((c,i)=>(i+1)+". "+c.name).join("\n");
-const choice = Number(prompt("Choose customer number:\n"+list));
-if(!Number.isInteger(choice) || choice<1 || choice>customers.length) return;
+auth.onAuthStateChanged(async (user) => {
+  if (user && user.emailVerified) {
+    currentUser = user;
 
-const customer = customers[choice-1];
-const item = prompt("What is being stitched? e.g. Shirt, Suit, Dress");
-if(!item || !item.trim()) return;
+    try {
+      await loadData();
 
-const total = Number(prompt("Total price (₹):"));
-if(!Number.isFinite(total) || total<=0) {
-alert("Enter a valid total price.");
-return;
-}
-const paid = Number(prompt("Advance received (₹):","0"));
-if(!Number.isFinite(paid) || paid<0 || paid>total) {
-alert("Advance must be between ₹0 and the total price.");
-return;
-}
-const delivery = prompt("Expected delivery date (YYYY-MM-DD, optional):") || "";
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
 
-orders.push({
-id:Date.now(),
-customerId:customer.id,
-customer:customer.name,
-item:item.trim(),
-total,
-paid,
-delivery,
-status:"In progress"
+    } catch (error) {
+      console.error(error);
+      alert("Unable to load your business data: " + error.message);
+      await auth.signOut();
+    }
+
+  } else {
+    currentUser = null;
+
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("appScreen").classList.add("hidden");
+  }
 });
-render();
-saveData();
-alert("Order added successfully!");
+    </script>
+    
+<script>
+function money(amount) {
+  return "₹" + Number(amount || 0).toLocaleString("en-IN");
 }
 
-function recordPayment(id) {
-const order = orders.find(o=>o.id===id);
-if(!order) return;
-const due = Number(order.total)-Number(order.paid);
-if(due<=0) {
-alert("This order is already fully paid.");
-return;
-}
-const amount = Number(prompt("Remaining balance: "+money(due)+"\nEnter payment received (₹):"));
-if(!Number.isFinite(amount) || amount<=0 || amount>due) {
-alert("Enter a valid payment amount not exceeding the balance.");
-return;
-}
-order.paid = Number(order.paid)+amount;
-render();
-saveData();
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-function changeStatus(id) {
-const order = orders.find(o=>o.id===id);
-if(!order) return;
-const statuses = ["In progress","Ready","Delivered"];
-const choice = prompt("Choose status:\n1. In progress\n2. Ready\n3. Delivered");
-if(!["1","2","3"].includes(choice)) return;
-order.status = statuses[Number(choice)-1];
-render();
-saveData();
+function makeId() {
+  return Date.now().toString() + Math.random().toString(36).slice(2, 7);
 }
 
-function money(value) {
-return "₹"+Number(value||0).toLocaleString("en-IN");
-}
+function showTab(tab, button) {
+  ["dashboard", "customers", "orders", "khata"].forEach(name => {
+    document.getElementById(name + "Tab").classList.add("hidden");
+  });
 
-function table(headers,rows) {
-if(!rows.length) return '<div class="empty">Nothing here yet. Add your first record!</div>';
-return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>"<th>"+h+"</th>").join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+  document.getElementById(tab + "Tab").classList.remove("hidden");
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) button.classList.add("active");
 }
 
 function render() {
-const billed = orders.reduce((s,o)=>s+Number(o.total||0),0);
-const received = orders.reduce((s,o)=>s+Number(o.paid||0),0);
-const due = billed-received;
+  document.getElementById("welcomeTitle").textContent =
+    "Welcome, " + (shopData.ownerName || "Owner") + "!";
 
-document.getElementById("statCustomers").textContent = customers.length;
-document.getElementById("statOrders").textContent = orders.length;
-document.getElementById("statReceived").textContent = money(received);
-document.getElementById("statPending").textContent = money(due);
-document.getElementById("khataBilled").textContent = money(billed);
-document.getElementById("khataReceived").textContent = money(received);
-document.getElementById("khataDue").textContent = money(due);
-document.getElementById("khataCount").textContent = orders.filter(o=>Number(o.total)>Number(o.paid)).length;
+  document.getElementById("shopSubtitle").textContent =
+    shopData.shopName || "Your tailoring business";
 
-const customerRows = customers.map(c=>
-"<tr><td><b>"+safe(c.name)+"</b></td><td>"+(safe(c.phone)||"—")+"</td><td>"+
-money(orders.filter(o=>o.customerId===c.id).reduce((s,o)=>s+Number(o.total)-Number(o.paid),0))+"</td></tr>"
-);
-do
+  const customers = shopData.customers;
+  const orders = shopData.orders;
+
+  const received = orders.reduce((sum, order) =>
+    sum + Number(order.paid || 0), 0);
+
+  const pending = orders.reduce((sum, order) =>
+    sum + Math.max(0, Number(order.total || 0) - Number(order.paid || 0)), 0);
+
+  document.getElementById("totalCustomers").textContent = customers.length;
+  document.getElementById("totalOrders").textContent = orders.length;
+  document.getElementById("totalReceived").textContent = money(received);
+  document.getElementById("totalPending").textContent = money(pending);
+
+  renderCustomers();
+  renderOrders();
+  renderKhata();
+  renderRecentOrders();
+}
+
+function renderCustomers() {
+  const list = document.getElementById("customerList");
+  const select = document.getElementById("orderCustomer");
+
+  select.innerHTML = '<option value="">Select customer</option>';
+
+  shopData.customers.forEach(customer => {
+    select.innerHTML +=
+      `<option value="${esc(customer.id)}">${esc(customer.name)}</option>`;
+  });
+
+  if (!shopData.customers.length) {
+    list.innerHTML = '<p class="empty">No customers added yet.</p>';
+    return;
+  }
+
+  list.innerHTML = shopData.customers.map(customer => `
+    <div class="item">
+      <strong>${esc(customer.name)}</strong>
+      <small>Phone: ${esc(customer.phone || "Not provided")}</small>
+    </div>
+  `).join("");
+}
+
+function renderOrders() {
+  const list = document.getElementById("orderList");
+
+  if (!shopData.orders.length) {
+    list.innerHTML = '<p class="empty">No orders created yet.</p>';
+    return;
+  }
+
+  list.innerHTML = [...shopData.orders].reverse().map(order => {
+    const balance = Math.max(0, Number(order.total) - Number(order.paid));
+
+    return `
+      <div class="item">
+        <strong>${esc(order.item)}</strong>
+        <small>Customer: ${esc(order.customerName)}</small>
+        <small>Total: ${money(order.total)}</small>
+        <small>Received: ${money(order.paid)}</small>
+        <small>Pending: ${money(balance)}</small>
+        <small>Delivery: ${esc(order.deliveryDate || "Not set")}</small>
+        <span class="status ${order.status === "Completed" ? "done" : ""}">
+          ${esc(order.status)}
+        </span>
+        <br>
+        <button class="action-btn" onclick="recordPayment('${esc(order.id)}')">
+          Add Payment
+        </button>
+        <button class="action-btn" onclick="toggleOrderStatus('${esc(order.id)}')">
+          ${order.status === "Completed" ? "Reopen Order" : "Mark Completed"}
+        </button>
+        <button class="danger-btn" onclick="deleteOrder('${esc(order.id)}')">
+          Delete Order
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderKhata() {
+  const list = document.getElementById("khataList");
+
+  if (!shopData.orders.length) {
+    list.innerHTML = '<p class="empty">No payment records yet.</p>';
+    return;
+  }
+
+  const balances = {};
+
+  shopData.orders.forEach(order => {
+    const id = order.customerId;
+    if (!balances[id]) {
+      balances[id] = {
+        name: order.customerName,
+        total: 0,
+        paid: 0
+      };
+    }
+
+    balances[id].total += Number(order.total || 0);
+    balances[id].paid += Number(order.paid || 0);
+  });
+
+  list.innerHTML = Object.values(balances).map(customer => `
+    <div class="item">
+      <strong>${esc(customer.name)}</strong>
+      <small>Total business: ${money(customer.total)}</small>
+      <small>Received: ${money(customer.paid)}</small>
+      <small>Outstanding: ${money(customer.total - customer.paid)}</small>
+    </div>
+  `).join("");
+}
+
+function renderRecentOrders() {
+  const list = document.getElementById("recentOrders");
+  const recent = [...shopData.orders].reverse().slice(0, 5);
+
+  if (!recent.length) {
+    list.innerHTML = '<p class="empty">Your recent orders will appear here.</p>';
+    return;
+  }
+
+  list.innerHTML = recent.map(order => `
+    <div class="item">
+      <strong>${esc(order.item)}</strong>
+      <small>${esc(order.customerName)} · ${money(order.total)}</small>
+      <span class="status ${order.status === "Completed" ? "done" : ""}">
+        ${esc(order.status)}
+      </span>
+    </div>
+  `).join("");
+}
+
+async function addCustomer() {
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+
+  if (!name) {
+    alert("Please enter the customer's name.");
+    return;
+  }
+
+  shopData.customers.push({
+    id: makeId(),
+    name,
+    phone
+  });
+
+  try {
+    await saveData();
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
+    render();
+    alert("Customer added successfully!");
+  } catch (error) {
+    alert("Could not save customer: " + error.message);
+  }
+}
+
+async function addOrder() {
+  const customerId = document.getElementById("orderCustomer").value;
+  const item = document.getElementById("orderItem").value.trim();
+  const total = Number(document.getElementById("orderTotal").value);
+  const advance = Number(document.getElementById("orderAdvance").value || 0);
+  const deliveryDate = document.getElementById("orderDate").value;
+
+  const customer = shopData.customers.find(c => c.id === customerId);
+
+  if (!customer) {
+    alert("Please select a customer.");
+    return;
+  }
+
+  if (!item || !Number.isFinite(total) || total <= 0) {
+    alert("Enter a valid clothing item and total price.");
+    return;
+  }
+
+  if (!Number.isFinite(advance) || advance < 0 || advance > total) {
+    alert("Advance must be between zero and the total price.");
+    return;
+  }
+
+  shopData.orders.push({
+    id: makeId(),
+    customerId,
+    customerName: customer.name,
+    item,
+    total,
+    paid: advance,
+    deliveryDate,
+    status: "Pending",
+    createdAt: new Date().toISOString()
+  });
+
+  try {
+    await saveData();
+
+    document.getElementById("orderItem").value = "";
+    document.getElementById("orderTotal").value = "";
+    document.getElementById("orderAdvance").value = "";
+    document.getElementById("orderDate").value = "";
+
+    render();
+    alert("Order created successfully!");
+  } catch (error) {
+    alert("Could not save order: " + error.message);
+  }
+}
+
+async function recordPayment(id) {
+  const order = shopData.orders.find(o => o.id === id);
+  if (!order) return;
+
+  const balance = Number(order.total) - Number(order.paid);
+
+  if (balance <= 0) {
+    alert("This order is already fully paid.");
+    return;
+  }
+
+  const amount = Number(prompt(
+    "Remaining balance: " + money(balance) +
+    "\nEnter the payment received:"
+  ));
+
+  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+    alert("Please enter a valid payment amount.");
+    return;
+  }
+
+  order.paid = Number(order.paid) + amount;
+
+  try {
+    await saveData();
+    render();
+    alert("Payment recorded successfully!");
+  } catch (error) {
+    order.paid -= amount;
+    alert("Could not save payment: " + error.message);
+  }
+}
+
+async function toggleOrderStatus(id) {
+  const order = shopData.orders.find(o => o.id === id);
+  if (!order) return;
+
+  const oldStatus = order.status;
+  order.status = oldStatus === "Completed" ? "Pending" : "Completed";
+
+  try {
+    await saveData();
+    render();
+  } catch (error) {
+    order.status = oldStatus;
+    alert("Could not update order: " + error.message);
+  }
+}
+
+async function deleteOrder(id) {
+  if (!confirm("Are you sure you want to delete this order?")) return;
+
+  const oldOrders = shopData.orders;
+  shopData.orders = oldOrders.filter(order => order.id !== id);
+
+  try {
+    await saveData();
+    render();
+  } catch (error) {
+    shopData.orders = oldOrders;
+    alert("Could not delete order: " + error.message);
+  }
+}
+</script>
+
+</body>
+</html>
