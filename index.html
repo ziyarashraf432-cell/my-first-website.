@@ -398,7 +398,8 @@ footer {
     <footer>TailorBook · Made for your business ✂️</footer>
   </main>
 </div>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 let shop = null;
 let customers = [];
@@ -679,7 +680,16 @@ function safe(value) {
 
 if (loadData()) showLogin();
 </script>
-
+const firebaseConfig = {
+  apiKey: "AIzaSyDRRgElEUino_5afDPZBM80U8YkUcf6o0A",
+  authDomain: "tailorbook-3d562.firebaseapp.com",
+  projectId: "tailorbook-3d562",
+  storageBucket: "tailorbook-3d562.firebasestorage.app",
+  messagingSenderId: "448601868920",
+  appId: "1:448601868920:web:8680257343fb53343a7b8d"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
 </body>
 </html>
 <!DOCTYPE html>
