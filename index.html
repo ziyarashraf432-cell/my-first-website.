@@ -1,92 +1,181 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Gaming Legends</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gaming Legends | Level Up</title>
 
 <style>
 * {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
-    margin: 0;
     background: #080b18;
     color: white;
     font-family: Arial, sans-serif;
-    text-align: center;
 }
 
 header {
-    padding: 22px;
-    background: #11182d;
+    padding: 22px 15px;
+    background: #10172a;
     border-bottom: 2px solid #00eaff;
+    text-align: center;
 }
 
 header h1 {
     color: #00eaff;
-    margin: 0;
     letter-spacing: 3px;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+header p {
+    color: #aaa;
+    margin-top: 8px;
 }
 
 nav {
-    padding: 18px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 18px 10px;
+    background: #0d1324;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin: 10px;
+    font-weight: bold;
 }
 
-.hero {
-    padding: 65px 15px;
-    background: linear-gradient(135deg, #151d42, #35105c);
-}
-
-.hero h2 {
-    font-size: 36px;
+nav a:hover {
     color: #00eaff;
 }
 
+.hero {
+    padding: 85px 15px;
+    text-align: center;
+    background:
+    radial-gradient(circle at top, #303e79, transparent 60%),
+    linear-gradient(135deg, #10172a, #281044);
+}
+
+.hero h2 {
+    font-size: clamp(30px, 7vw, 52px);
+    color: #00eaff;
+    text-shadow: 0 0 20px #00eaff;
+    margin-bottom: 18px;
+}
+
 .hero p {
-    color: #ccc;
+    color: #ddd;
+    margin-bottom: 28px;
 }
 
 button {
-    background: #00eaff;
-    border: none;
     padding: 14px 25px;
+    background: #00eaff;
+    color: #080b18;
+    border: none;
     border-radius: 8px;
     font-weight: bold;
+    font-size: 15px;
     cursor: pointer;
+    transition: 0.3s;
 }
 
 button:hover {
     background: white;
-    transform: scale(1.05);
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px #00eaff;
 }
 
-.games {
-    padding: 30px 15px;
+.section {
+    padding: 55px 15px;
+    text-align: center;
+}
+
+.section h2 {
+    color: #00eaff;
+    font-size: 30px;
+    margin-bottom: 30px;
+}
+
+.game-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    max-width: 950px;
+    margin: auto;
 }
 
 .game {
-    background: #151d32;
-    padding: 25px;
-    margin: 15px auto;
-    max-width: 350px;
+    background: linear-gradient(145deg, #182440, #101528);
+    border: 1px solid #29456b;
     border-radius: 15px;
-    border: 1px solid #293c64;
+    padding: 30px 18px;
+    transition: 0.3s;
+}
+
+.game:hover {
+    transform: translateY(-8px);
+    border-color: #00eaff;
+    box-shadow: 0 0 20px #00eaff44;
+}
+
+.game .emoji {
+    font-size: 48px;
+    margin-bottom: 15px;
 }
 
 .game h3 {
     color: #00eaff;
+    margin-bottom: 12px;
+}
+
+.game p {
+    color: #bbb;
+    margin-bottom: 22px;
+}
+
+.about {
+    background: #10172a;
+}
+
+.about p {
+    color: #ccc;
+    line-height: 1.8;
+    max-width: 600px;
+    margin: auto;
+}
+
+.clock {
+    color: #00eaff;
+    font-size: 22px;
+    margin-top: 20px;
 }
 
 footer {
-    padding: 20px;
+    background: #050711;
+    padding: 25px;
+    text-align: center;
     color: #888;
+    border-top: 1px solid #25344f;
+}
+
+@media(max-width: 400px) {
+    nav {
+        gap: 15px;
+    }
 }
 </style>
 </head>
@@ -95,7 +184,7 @@ footer {
 
 <header>
     <h1>GAMING LEGENDS</h1>
-    <p>ENTER THE NEXT LEVEL</p>
+    <p>UNLOCK YOUR GAMING WORLD</p>
 </header>
 
 <nav>
@@ -107,60 +196,82 @@ footer {
 <section class="hero" id="home">
     <h2>WELCOME GAMER!</h2>
 
-    <p>Your ultimate gaming destination.</p>
+    <p>Ready to enter another dimension?</p>
 
     <button onclick="welcome()">
-        ENTER NOW
+        ENTER THE WORLD
     </button>
+
+    <div class="clock" id="clock">Loading time...</div>
 </section>
 
-<section class="games" id="games">
+<section class="section" id="games">
+    <h2>⚡ EXPLORE GAMES</h2>
 
-    <h2>POPULAR GAMES</h2>
+    <div class="game-container">
 
-    <div class="game">
-        <h3>MINECRAFT</h3>
-        <p>Build. Explore. Survive.</p>
-        <button onclick="play('Minecraft')">
-            Explore
-        </button>
+        <div class="game">
+            <div class="emoji">⛏️</div>
+            <h3>MINECRAFT</h3>
+            <p>Build. Explore. Survive.</p>
+            <button onclick="explore('Minecraft')">
+                EXPLORE
+            </button>
+        </div>
+
+        <div class="game">
+            <div class="emoji">⚔️</div>
+            <h3>CLASH OF CLANS</h3>
+            <p>Build your village. Lead your army.</p>
+            <button onclick="explore('Clash of Clans')">
+                EXPLORE
+            </button>
+        </div>
+
+        <div class="game">
+            <div class="emoji">🔥</div>
+            <h3>FREE FIRE</h3>
+            <p>Enter the battlefield.</p>
+            <button onclick="explore('Free Fire')">
+                EXPLORE
+            </button>
+        </div>
+
     </div>
-
-    <div class="game">
-        <h3>CLASH OF CLANS</h3>
-        <p>Build your village. Fight battles.</p>
-        <button onclick="play('Clash of Clans')">
-            Explore
-        </button>
-    </div>
-
-    <div class="game">
-        <h3>FREE FIRE</h3>
-        <p>Enter the battlefield.</p>
-        <button onclick="play('Free Fire')">
-            Explore
-        </button>
-    </div>
-
 </section>
 
-<section id="about">
+<section class="section about" id="about">
     <h2>ABOUT US</h2>
-    <p>Created by a beginner web developer!</p>
+
+    <p>
+        Welcome to Gaming Legends!
+        A place made for gamers who love
+        exploring different gaming worlds.
+        Your next adventure starts here.
+    </p>
 </section>
 
 <footer>
-    © 2026 Gaming Legends
+    <p>© 2026 Gaming Legends</p>
+    <p>Created by a future developer 🚀</p>
 </footer>
 
 <script>
 function welcome() {
-    alert("Welcome to Gaming Legends!");
+    alert("WELCOME TO GAMING LEGENDS!");
 }
 
-function play(game) {
-    alert("You selected " + game + "!");
+function explore(game) {
+    alert("You selected " + game + "! 🎮");
 }
+
+function updateClock() {
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
 </script>
 
 </body>
