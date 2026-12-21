@@ -306,6 +306,60 @@ button {
   color: var(--green);
 }
 
+.searchbox {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.action-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.action-row button {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #edf1f6;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.action-row .danger {
+  background: #fff0f0;
+  color: var(--red);
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.report-box {
+  background: #f7f8fb;
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.report-box small {
+  display: block;
+  color: var(--muted);
+}
+
+.report-box strong {
+  display: block;
+  color: var(--navy);
+  font-size: 20px;
+  margin-top: 7px;
+}
+
 @media (max-width: 700px) {
   .stats {
     grid-template-columns: repeat(2, 1fr);
@@ -325,11 +379,26 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 650px) {
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .topbar, .tabs, .action-row, button {
+    display: none !important;
+  }
+
+  .container {
+    max-width: none;
+  }
+}
 </style>
 </head>
 <body>
-  
-<div id="authScreen" class="auth-screen">
+  <div id="authScreen" class="auth-screen">
   <div class="auth-card">
     <div class="brand">TailorBook</div>
     <div class="subtitle">Your tailoring business, organised.</div>
@@ -430,6 +499,7 @@ button {
       <button class="tab-btn" onclick="showTab('customers',this)">Customers</button>
       <button class="tab-btn" onclick="showTab('orders',this)">Orders</button>
       <button class="tab-btn" onclick="showTab('khata',this)">Khata</button>
+      <button class="tab-btn" onclick="showTab('reports',this)">Reports</button>
     </nav>
 
     <section id="dashboardTab">
@@ -461,6 +531,7 @@ button {
 
       <div class="panel">
         <h3>Customer Directory</h3>
+        <input id="customerSearch" class="searchbox" placeholder="Search customers..." oninput="renderCustomers()">
         <div id="customerList"></div>
       </div>
     </section>
@@ -503,6 +574,7 @@ button {
 
       <div class="panel">
         <h3>All Orders</h3>
+        <input id="orderSearch" class="searchbox" placeholder="Search orders..." oninput="renderOrders()">
         <div id="orderList"></div>
       </div>
     </section>
@@ -515,23 +587,60 @@ button {
       </div>
     </section>
 
+    <section id="reportsTab" class="hidden">
+      <div class="panel">
+        <h3>Business Reports</h3>
+
+        <div class="field">
+          <label>Report period</label>
+          <select id="reportPeriod" onchange="renderReports()">
+            <option value="month">This month</option>
+            <option value="week">Last 7 days</option>
+            <option value="year">This year</option>
+            <option value="all">All time</option>
+          </select>
+        </div>
+
+        <div class="report-grid">
+          <div class="report-box">
+            <small>Payments received</small>
+            <strong id="reportReceived">₹0</strong>
+          </div>
+
+          <div class="report-box">
+            <small>Orders created</small>
+            <strong id="reportOrders">0</strong>
+          </div>
+
+          <div class="report-box">
+            <small>Order value</small>
+            <strong id="reportSales">₹0</strong>
+          </div>
+        </div>
+
+        <div id="reportStatus"></div>
+        <button class="action-btn" onclick="window.print()">Print report</button>
+      </div>
+    </section>
   </main>
 </div>
-<!-- Firebase SDK -->
+<!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
+/* FIREBASE CONFIGURATION */
 const firebaseConfig = {
   apiKey: "AIzaSyDRRgElEUino_5afDPZbm80U8YkUcf6o0A",
   authDomain: "tailorbook-3d562.firebaseapp.com",
   projectId: "tailorbook-3d562",
   storageBucket: "tailorbook-3d562.firebasestorage.app",
   messagingSenderId: "448601868920",
-  appId: "1:448601868920:web:8680257343a7b8d"
+  appId: "1:448601868920:web:8680257343a7b8"
 };
 
+/* INITIALIZE FIREBASE */
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
@@ -543,228 +652,369 @@ let shopData = {
   shopName: "",
   ownerName: "",
   customers: [],
-  orders: []
+  orders: [],
+  paymentHistory: []
 };
 
-function setMessage(message, color = "#dc3545") {
+/* AUTH MESSAGE */
+function showAuthMessage(message, isError = true) {
   const box = document.getElementById("authMessage");
-  box.textContent = message;
-  box.style.color = color;
+
+  if (box) {
+    box.textContent = message;
+    box.style.color = isError ? "#c0392b" : "#218838";
+  } else {
+    alert(message);
+  }
 }
 
-function showLogin() {
-  document.getElementById("loginForm").classList.remove("hidden");
-  document.getElementById("registerForm").classList.add("hidden");
-  setMessage("");
-}
+/* REGISTER */
+async function register(event) {
+  event.preventDefault();
 
-function showRegister() {
-  document.getElementById("loginForm").classList.add("hidden");
-  document.getElementById("registerForm").classList.remove("hidden");
-  setMessage("");
-}
-
-async function register() {
-  const name = document.getElementById("registerName").value.trim();
-  const shop = document.getElementById("registerShop").value.trim();
+  const ownerName = document.getElementById("registerName").value.trim();
+  const shopName = document.getElementById("registerShop").value.trim();
   const email = document.getElementById("registerEmail").value.trim();
   const password = document.getElementById("registerPassword").value;
 
-  if (!name || !shop || !email || !password) {
-    return setMessage("Please fill in all fields.");
+  if (!ownerName || !shopName || !email || !password) {
+    showAuthMessage("Please fill in all fields.");
+    return;
   }
 
   if (password.length < 6) {
-    return setMessage("Password must be at least 6 characters.");
+    showAuthMessage("Password must contain at least 6 characters.");
+    return;
   }
 
   try {
-    setMessage("Creating your account...", "#243653");
+    showAuthMessage("Creating your account...", false);
 
-    const credential = await auth.createUserWithEmailAndPassword(
+    const result = await auth.createUserWithEmailAndPassword(
       email,
       password
     );
 
-    await db.collection("users").doc(credential.user.uid).set({
-      ownerName: name,
-      shopName: shop,
+    await db.collection("users").doc(result.user.uid).set({
+      ownerName: ownerName,
+      shopName: shopName,
       customers: [],
       orders: [],
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      paymentHistory: [],
+      createdAt: Date.now()
     });
 
-    await credential.user.sendEmailVerification();
+    await result.user.updateProfile({
+      displayName: ownerName
+    });
+
+    await result.user.sendEmailVerification();
+
     await auth.signOut();
 
-    showLogin();
-    setMessage(
-      "Account created! Please verify your email using the link we sent you, then sign in.",
-      "#198754"
+    showAuthMessage(
+      "Account created! Check your email (including Spam) and verify your email before logging in.",
+      false
     );
 
   } catch (error) {
-    setMessage(error.message);
+    showAuthMessage(error.message);
   }
 }
 
-async function login() {
+/* LOGIN */
+async function login(event) {
+  event.preventDefault();
+
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
 
-  if (!email || !password) {
-    return setMessage("Enter your email and password.");
-  }
-
   try {
-    setMessage("Signing in...", "#243653");
+    showAuthMessage("Logging in...", false);
 
-    const credential = await auth.signInWithEmailAndPassword(
+    const result = await auth.signInWithEmailAndPassword(
       email,
       password
     );
 
-    if (!credential.user.emailVerified) {
-      await credential.user.sendEmailVerification();
-      await auth.signOut();
+    await result.user.reload();
 
-      return setMessage(
-        "Please verify your email first. A verification email has been sent."
+    if (!auth.currentUser.emailVerified) {
+      await auth.signOut();
+      showAuthMessage(
+        "Please verify your email first. Check your Gmail inbox and Spam folder."
       );
+      return;
     }
 
+    showAuthMessage("Login successful!", false);
+
   } catch (error) {
-    setMessage(error.message);
+    showAuthMessage(error.message);
   }
 }
 
+/* RESEND VERIFICATION EMAIL */
+async function resendVerification() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+
+    if (result.user.emailVerified) {
+      await auth.signOut();
+      showAuthMessage("Your email is already verified.", false);
+      return;
+    }
+
+    await result.user.sendEmailVerification();
+    await auth.signOut();
+
+    showAuthMessage("Verification email sent. Check your inbox and Spam folder.", false);
+
+  } catch (error) {
+    showAuthMessage(error.message);
+  }
+}
+
+/* FORGOT PASSWORD */
 async function resetPassword() {
   const email = document.getElementById("loginEmail").value.trim();
 
   if (!email) {
-    return setMessage("Enter your email address first.");
+    showAuthMessage("Enter your email address first.");
+    return;
   }
 
   try {
     await auth.sendPasswordResetEmail(email);
-    setMessage("Password reset email sent!", "#198754");
+    showAuthMessage("Password reset email sent. Check your inbox and Spam folder.", false);
   } catch (error) {
-    setMessage(error.message);
+    showAuthMessage(error.message);
   }
 }
 
+/* LOGOUT */
 async function logout() {
-  await auth.signOut();
-}
-
-async function loadData() {
-  const ref = db.collection("users").doc(currentUser.uid);
-  const snapshot = await ref.get();
-
-  if (!snapshot.exists) {
-    throw new Error("Your business data could not be found.");
+  try {
+    await auth.signOut();
+  } catch (error) {
+    alert(error.message);
   }
-
-  shopData = snapshot.data();
-
-  shopData.customers = Array.isArray(shopData.customers)
-    ? shopData.customers : [];
-
-  shopData.orders = Array.isArray(shopData.orders)
-    ? shopData.orders : [];
-
-  render();
 }
 
+/* LOAD USER DATA */
+async function loadData() {
+  if (!currentUser) return;
+
+  try {
+    const doc = await db.collection("users")
+      .doc(currentUser.uid)
+      .get();
+
+    if (doc.exists) {
+      const data = doc.data();
+
+      shopData = {
+        shopName: data.shopName || "",
+        ownerName: data.ownerName || "",
+        customers: Array.isArray(data.customers) ? data.customers : [],
+        orders: Array.isArray(data.orders) ? data.orders : [],
+        paymentHistory: Array.isArray(data.paymentHistory)
+          ? data.paymentHistory
+          : []
+      };
+
+    } else {
+      shopData = {
+        shopName: "",
+        ownerName: currentUser.displayName || "",
+        customers: [],
+        orders: [],
+        paymentHistory: []
+      };
+    }
+
+  } catch (error) {
+    console.error("Data loading error:", error);
+    alert("Unable to load your shop data. Please check your internet connection.");
+    throw error;
+  }
+}
+
+/* SAVE USER DATA */
 async function saveData() {
   if (!currentUser) {
-    throw new Error("You are not signed in.");
+    alert("Please log in first.");
+    return;
   }
 
-  await db.collection("users").doc(currentUser.uid).set({
-    ...shopData,
-    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge: true });
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .set({
+        shopName: shopData.shopName,
+        ownerName: shopData.ownerName,
+        customers: shopData.customers,
+        orders: shopData.orders,
+        paymentHistory: shopData.paymentHistory,
+        updatedAt: Date.now()
+      }, { merge: true });
+
+  } catch (error) {
+    console.error("Data saving error:", error);
+    alert("Could not save your changes. Please try again.");
+    throw error;
+  }
 }
 
-auth.onAuthStateChanged(async (user) => {
-  if (user && user.emailVerified) {
-    currentUser = user;
+/* AUTHENTICATION STATE */
+auth.onAuthStateChanged(async function(user) {
+  currentUser = user;
 
+  const authScreen = document.getElementById("authScreen");
+  const appScreen = document.getElementById("appScreen");
+
+  if (user && user.emailVerified) {
     try {
       await loadData();
 
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("appScreen").classList.remove("hidden");
+      if (authScreen) authScreen.style.display = "none";
+      if (appScreen) appScreen.style.display = "block";
+
+      if (typeof render === "function") {
+        render();
+      }
 
     } catch (error) {
-      console.error(error);
-      alert("Unable to load your business data: " + error.message);
       await auth.signOut();
     }
 
   } else {
-    currentUser = null;
-
-    document.getElementById("authScreen").classList.remove("hidden");
-    document.getElementById("appScreen").classList.add("hidden");
+    if (authScreen) authScreen.style.display = "block";
+    if (appScreen) appScreen.style.display = "none";
   }
 });
-    </script>
-    
+</script>
 <script>
-function money(amount) {
-  return "₹" + Number(amount || 0).toLocaleString("en-IN");
-}
+/* ==============================
+   GENERAL HELPERS
+============================== */
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
 }
 
 function makeId() {
-  return Date.now().toString() + Math.random().toString(36).slice(2, 7);
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function showTab(tab, button) {
-  ["dashboard", "customers", "orders", "khata"].forEach(name => {
-    document.getElementById(name + "Tab").classList.add("hidden");
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
   });
-
-  document.getElementById(tab + "Tab").classList.remove("hidden");
-
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  if (button) button.classList.add("active");
 }
+
+function getCustomer(id) {
+  return shopData.customers.find(c => c.id === id);
+}
+
+function getOrder(id) {
+  return shopData.orders.find(o => o.id === id);
+}
+
+function getCustomerName(order) {
+  const customer = getCustomer(order.customerId);
+  return customer ? customer.name : (order.customerName || "Unknown");
+}
+
+function remaining(order) {
+  return Math.max(0, Number(order.total || 0) - Number(order.paid || 0));
+}
+
+function dateText(value) {
+  if (!value) return "Not set";
+
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "Not set";
+
+  return date.toLocaleDateString("en-IN");
+}
+
+function notify(message) {
+  alert(message);
+}
+
+/* ==============================
+   TAB NAVIGATION
+============================== */
+
+function showTab(tabName) {
+  const tabs = [
+    "dashboard",
+    "customers",
+    "orders",
+    "khata",
+    "reports"
+  ];
+
+  tabs.forEach(name => {
+    const section = document.getElementById(name + "Tab");
+    if (section) {
+      section.style.display = name === tabName ? "block" : "none";
+    }
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === tabName ||
+      button.getAttribute("onclick")?.includes("'" + tabName + "'")
+    );
+  });
+
+  if (tabName === "reports") renderReports();
+  if (tabName === "khata") renderKhata();
+}
+
+/* ==============================
+   MAIN RENDER
+============================== */
 
 function render() {
-  document.getElementById("welcomeTitle").textContent =
-    "Welcome, " + (shopData.ownerName || "Owner") + "!";
+  const totalCustomers = shopData.customers.length;
+  const totalOrders = shopData.orders.length;
 
-  document.getElementById("shopSubtitle").textContent =
-    shopData.shopName || "Your tailoring business";
+  const totalSales = shopData.orders.reduce(
+    (sum, order) => sum + Number(order.total || 0), 0
+  );
 
-  const customers = shopData.customers;
-  const orders = shopData.orders;
+  const totalReceived = shopData.orders.reduce(
+    (sum, order) => sum + Number(order.paid || 0), 0
+  );
 
-  const received = orders.reduce((sum, order) =>
-    sum + Number(order.paid || 0), 0);
+  const totalPending = Math.max(0, totalSales - totalReceived);
 
-  const pending = orders.reduce((sum, order) =>
-    sum + Math.max(0, Number(order.total || 0) - Number(order.paid || 0)), 0);
+  const overdue = shopData.orders.filter(order => {
+    return remaining(order) > 0 &&
+      order.deliveryDate &&
+      new Date(order.deliveryDate) < new Date(new Date().toDateString());
+  }).length;
 
-  document.getElementById("totalCustomers").textContent = customers.length;
-  document.getElementById("totalOrders").textContent = orders.length;
-  document.getElementById("totalReceived").textContent = money(received);
-  document.getElementById("totalPending").textContent = money(pending);
+  setText("totalCustomers", totalCustomers);
+  setText("totalOrders", totalOrders);
+  setText("totalReceived", money(totalReceived));
+  setText("totalPending", money(totalPending));
+  setText("overdueOrders", overdue);
+  setText("shopTitle", shopData.shopName || "TailorBook");
+  setText("welcomeName", shopData.ownerName || "Welcome");
 
   renderCustomers();
   renderOrders();
@@ -772,261 +1022,667 @@ function render() {
   renderRecentOrders();
 }
 
-function renderCustomers() {
-  const list = document.getElementById("customerList");
-  const select = document.getElementById("orderCustomer");
-
-  select.innerHTML = '<option value="">Select customer</option>';
-
-  shopData.customers.forEach(customer => {
-    select.innerHTML +=
-      `<option value="${esc(customer.id)}">${esc(customer.name)}</option>`;
-  });
-
-  if (!shopData.customers.length) {
-    list.innerHTML = '<p class="empty">No customers added yet.</p>';
-    return;
-  }
-
-  list.innerHTML = shopData.customers.map(customer => `
-    <div class="item">
-      <strong>${esc(customer.name)}</strong>
-      <small>Phone: ${esc(customer.phone || "Not provided")}</small>
-    </div>
-  `).join("");
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
 }
 
-function renderOrders() {
-  const list = document.getElementById("orderList");
+/* ==============================
+   CUSTOMERS
+============================== */
 
-  if (!shopData.orders.length) {
-    list.innerHTML = '<p class="empty">No orders created yet.</p>';
-    return;
-  }
+async function addCustomer(event) {
+  event.preventDefault();
 
-  list.innerHTML = [...shopData.orders].reverse().map(order => {
-    const balance = Math.max(0, Number(order.total) - Number(order.paid));
-
-    return `
-      <div class="item">
-        <strong>${esc(order.item)}</strong>
-        <small>Customer: ${esc(order.customerName)}</small>
-        <small>Total: ${money(order.total)}</small>
-        <small>Received: ${money(order.paid)}</small>
-        <small>Pending: ${money(balance)}</small>
-        <small>Delivery: ${esc(order.deliveryDate || "Not set")}</small>
-        <span class="status ${order.status === "Completed" ? "done" : ""}">
-          ${esc(order.status)}
-        </span>
-        <br>
-        <button class="action-btn" onclick="recordPayment('${esc(order.id)}')">
-          Add Payment
-        </button>
-        <button class="action-btn" onclick="toggleOrderStatus('${esc(order.id)}')">
-          ${order.status === "Completed" ? "Reopen Order" : "Mark Completed"}
-        </button>
-        <button class="danger-btn" onclick="deleteOrder('${esc(order.id)}')">
-          Delete Order
-        </button>
-      </div>
-    `;
-  }).join("");
-}
-
-function renderKhata() {
-  const list = document.getElementById("khataList");
-
-  if (!shopData.orders.length) {
-    list.innerHTML = '<p class="empty">No payment records yet.</p>';
-    return;
-  }
-
-  const balances = {};
-
-  shopData.orders.forEach(order => {
-    const id = order.customerId;
-    if (!balances[id]) {
-      balances[id] = {
-        name: order.customerName,
-        total: 0,
-        paid: 0
-      };
-    }
-
-    balances[id].total += Number(order.total || 0);
-    balances[id].paid += Number(order.paid || 0);
-  });
-
-  list.innerHTML = Object.values(balances).map(customer => `
-    <div class="item">
-      <strong>${esc(customer.name)}</strong>
-      <small>Total business: ${money(customer.total)}</small>
-      <small>Received: ${money(customer.paid)}</small>
-      <small>Outstanding: ${money(customer.total - customer.paid)}</small>
-    </div>
-  `).join("");
-}
-
-function renderRecentOrders() {
-  const list = document.getElementById("recentOrders");
-  const recent = [...shopData.orders].reverse().slice(0, 5);
-
-  if (!recent.length) {
-    list.innerHTML = '<p class="empty">Your recent orders will appear here.</p>';
-    return;
-  }
-
-  list.innerHTML = recent.map(order => `
-    <div class="item">
-      <strong>${esc(order.item)}</strong>
-      <small>${esc(order.customerName)} · ${money(order.total)}</small>
-      <span class="status ${order.status === "Completed" ? "done" : ""}">
-        ${esc(order.status)}
-      </span>
-    </div>
-  `).join("");
-}
-
-async function addCustomer() {
   const name = document.getElementById("customerName").value.trim();
   const phone = document.getElementById("customerPhone").value.trim();
 
-  if (!name) {
-    alert("Please enter the customer's name.");
+  if (!name || !phone) {
+    notify("Please enter customer name and phone number.");
     return;
   }
 
   shopData.customers.push({
     id: makeId(),
     name,
-    phone
+    phone,
+    createdAt: Date.now()
   });
 
   try {
     await saveData();
-    document.getElementById("customerName").value = "";
-    document.getElementById("customerPhone").value = "";
+    event.target.reset();
     render();
-    alert("Customer added successfully!");
+    notify("Customer added successfully!");
   } catch (error) {
-    alert("Could not save customer: " + error.message);
+    console.error(error);
   }
 }
 
-async function addOrder() {
+function renderCustomers() {
+  const list = document.getElementById("customerList");
+  if (!list) return;
+
+  const search = (
+    document.getElementById("customerSearch")?.value || ""
+  ).toLowerCase();
+
+  const customers = shopData.customers.filter(customer =>
+    customer.name.toLowerCase().includes(search) ||
+    String(customer.phone).toLowerCase().includes(search)
+  );
+
+  if (!customers.length) {
+    list.innerHTML = "<p>No customers found.</p>";
+    return;
+  }
+
+  list.innerHTML = customers.map(customer => {
+    return `
+      <div class="list-card">
+        <div>
+          <strong>${esc(customer.name)}</strong>
+          <p>${esc(customer.phone)}</p>
+        </div>
+        <div class="action-row">
+          <button onclick="customerHistory('${customer.id}')">History</button>
+          <button onclick="editCustomer('${customer.id}')">Edit</button>
+          <button class="danger" onclick="deleteCustomer('${customer.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function editCustomer(id) {
+  const customer = getCustomer(id);
+  if (!customer) return;
+
+  const name = prompt("Customer name:", customer.name);
+  if (name === null) return;
+
+  const phone = prompt("Phone number:", customer.phone);
+  if (phone === null) return;
+
+  if (!name.trim() || !phone.trim()) {
+    notify("Name and phone cannot be empty.");
+    return;
+  }
+
+  customer.name = name.trim();
+  customer.phone = phone.trim();
+
+  shopData.orders.forEach(order => {
+    if (order.customerId === id) {
+      order.customerName = customer.name;
+    }
+  });
+
+  try {
+    await saveData();
+    render();
+    notify("Customer updated!");
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function deleteCustomer(id) {
+  const customer = getCustomer(id);
+  if (!customer) return;
+
+  const hasOrders = shopData.orders.some(
+    order => order.customerId === id
+  );
+
+  if (hasOrders) {
+    notify("This customer has orders. Delete or reassign those orders first.");
+    return;
+  }
+
+  if (!confirm("Delete " + customer.name + "?")) return;
+
+  shopData.customers = shopData.customers.filter(
+    customer => customer.id !== id
+  );
+
+  try {
+    await saveData();
+    render();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function customerHistory(id) {
+  const customer = getCustomer(id);
+  if (!customer) return;
+
+  const orders = shopData.orders.filter(
+    order => order.customerId === id
+  );
+
+  const total = orders.reduce(
+    (sum, order) => sum + Number(order.total || 0), 0
+  );
+
+  const paid = orders.reduce(
+    (sum, order) => sum + Number(order.paid || 0), 0
+  );
+
+  alert(
+    "Customer: " + customer.name +
+    "\nOrders: " + orders.length +
+    "\nTotal: " + money(total) +
+    "\nReceived: " + money(paid) +
+    "\nPending: " + money(total - paid)
+  );
+}
+
+/* ==============================
+   ORDER MANAGEMENT
+============================== */
+
+function updateCustomerOptions() {
+  const select = document.getElementById("orderCustomer");
+  if (!select) return;
+
+  select.innerHTML =
+    '<option value="">Select Customer</option>' +
+    shopData.customers.map(customer =>
+      `<option value="${customer.id}">${esc(customer.name)}</option>`
+    ).join("");
+}
+
+async function addOrder(event) {
+  event.preventDefault();
+
   const customerId = document.getElementById("orderCustomer").value;
   const item = document.getElementById("orderItem").value.trim();
   const total = Number(document.getElementById("orderTotal").value);
-  const advance = Number(document.getElementById("orderAdvance").value || 0);
-  const deliveryDate = document.getElementById("orderDate").value;
+  const paid = Number(document.getElementById("orderAdvance").value || 0);
+  const deliveryDate = document.getElementById("deliveryDate").value;
 
-  const customer = shopData.customers.find(c => c.id === customerId);
+  const customer = getCustomer(customerId);
 
   if (!customer) {
-    alert("Please select a customer.");
+    notify("Please select a customer.");
     return;
   }
 
   if (!item || !Number.isFinite(total) || total <= 0) {
-    alert("Enter a valid clothing item and total price.");
+    notify("Enter a valid item and total amount.");
     return;
   }
 
-  if (!Number.isFinite(advance) || advance < 0 || advance > total) {
-    alert("Advance must be between zero and the total price.");
+  if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+    notify("Advance must be between zero and the total amount.");
     return;
   }
 
-  shopData.orders.push({
+  const order = {
     id: makeId(),
     customerId,
     customerName: customer.name,
     item,
     total,
-    paid: advance,
+    paid,
     deliveryDate,
     status: "Pending",
-    createdAt: new Date().toISOString()
+    createdAt: Date.now()
+  };
+
+  shopData.orders.push(order);
+
+  if (paid > 0) {
+    shopData.paymentHistory.push({
+      id: makeId(),
+      orderId: order.id,
+      customerId,
+      amount: paid,
+      date: Date.now()
+    });
+  }
+
+  try {
+    await saveData();
+    event.target.reset();
+    render();
+    notify("Order created successfully!");
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+function renderOrders() {
+  const list = document.getElementById("orderList");
+  if (!list) return;
+
+  updateCustomerOptions();
+
+  const search = (
+    document.getElementById("orderSearch")?.value || ""
+  ).toLowerCase();
+
+  const orders = [...shopData.orders]
+    .filter(order =>
+      getCustomerName(order).toLowerCase().includes(search) ||
+      String(order.item || "").toLowerCase().includes(search)
+    )
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+  if (!orders.length) {
+    list.innerHTML = "<p>No orders found.</p>";
+    return;
+  }
+
+  list.innerHTML = orders.map(order => `
+    <div class="list-card">
+      <div>
+        <strong>${esc(order.item)}</strong>
+        <p>Customer: ${esc(getCustomerName(order))}</p>
+        <p>Total: ${money(order.total)}</p>
+        <p>Paid: ${money(order.paid)}</p>
+        <p>Remaining: ${money(remaining(order))}</p>
+        <p>Delivery: ${dateText(order.deliveryDate)}</p>
+        <p>Status: ${esc(order.status || "Pending")}</p>
+      </div>
+      <div class="action-row">
+        <button onclick="recordPayment('${order.id}')">Payment</button>
+        <button onclick="editOrder('${order.id}')">Edit</button>
+        <button onclick="printReceipt('${order.id}')">Receipt</button>
+        <button onclick="changeStatus('${order.id}')">Status</button>
+        <button class="danger" onclick="deleteOrder('${order.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function recordPayment(id) {
+  const order = getOrder(id);
+  if (!order) return;
+
+  const balance = remaining(order);
+
+  if (balance <= 0) {
+    notify("This order is already fully paid.");
+    return;
+  }
+
+  const amount = Number(
+    prompt("Remaining balance: " + money(balance) + "\nEnter payment amount:")
+  );
+
+  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+    notify("Please enter a valid payment amount.");
+    return;
+  }
+
+  order.paid = Number(order.paid || 0) + amount;
+
+  shopData.paymentHistory.push({
+    id: makeId(),
+    orderId: order.id,
+    customerId: order.customerId,
+    amount,
+    date: Date.now()
   });
 
   try {
     await saveData();
-
-    document.getElementById("orderItem").value = "";
-    document.getElementById("orderTotal").value = "";
-    document.getElementById("orderAdvance").value = "";
-    document.getElementById("orderDate").value = "";
-
     render();
-    alert("Order created successfully!");
+    notify("Payment recorded successfully!");
   } catch (error) {
-    alert("Could not save order: " + error.message);
+    console.error(error);
   }
 }
 
-async function recordPayment(id) {
-  const order = shopData.orders.find(o => o.id === id);
+async function editOrder(id) {
+  const order = getOrder(id);
   if (!order) return;
 
-  const balance = Number(order.total) - Number(order.paid);
+  const item = prompt("Item name:", order.item);
+  if (item === null) return;
 
-  if (balance <= 0) {
-    alert("This order is already fully paid.");
+  const total = Number(prompt("Total amount:", order.total));
+  if (!Number.isFinite(total) || total < Number(order.paid || 0)) {
+    notify("Total cannot be less than the amount already paid.");
     return;
   }
 
-  const amount = Number(prompt(
-    "Remaining balance: " + money(balance) +
-    "\nEnter the payment received:"
-  ));
+  const deliveryDate = prompt(
+    "Delivery date (YYYY-MM-DD):",
+    order.deliveryDate || ""
+  );
 
-  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
-    alert("Please enter a valid payment amount.");
+  if (deliveryDate === null) return;
+
+  if (!item.trim()) {
+    notify("Item name cannot be empty.");
     return;
   }
 
-  order.paid = Number(order.paid) + amount;
+  order.item = item.trim();
+  order.total = total;
+  order.deliveryDate = deliveryDate;
 
   try {
     await saveData();
     render();
-    alert("Payment recorded successfully!");
+    notify("Order updated!");
   } catch (error) {
-    order.paid -= amount;
-    alert("Could not save payment: " + error.message);
+    console.error(error);
   }
 }
 
-async function toggleOrderStatus(id) {
-  const order = shopData.orders.find(o => o.id === id);
+async function changeStatus(id) {
+  const order = getOrder(id);
   if (!order) return;
 
-  const oldStatus = order.status;
-  order.status = oldStatus === "Completed" ? "Pending" : "Completed";
+  const statuses = ["Pending", "In Progress", "Ready", "Delivered"];
+
+  const current = statuses.includes(order.status)
+    ? order.status
+    : "Pending";
+
+  const choice = prompt(
+    "Enter status:\n1. Pending\n2. In Progress\n3. Ready\n4. Delivered",
+    String(statuses.indexOf(current) + 1)
+  );
+
+  if (choice === null) return;
+
+  const index = Number(choice) - 1;
+
+  if (!Number.isInteger(index) || !statuses[index]) {
+    notify("Invalid status.");
+    return;
+  }
+
+  order.status = statuses[index];
 
   try {
     await saveData();
     render();
   } catch (error) {
-    order.status = oldStatus;
-    alert("Could not update order: " + error.message);
+    console.error(error);
   }
 }
 
 async function deleteOrder(id) {
-  if (!confirm("Are you sure you want to delete this order?")) return;
+  if (!confirm("Delete this order and its payment records?")) return;
 
-  const oldOrders = shopData.orders;
-  shopData.orders = oldOrders.filter(order => order.id !== id);
+  shopData.orders = shopData.orders.filter(
+    order => order.id !== id
+  );
+
+  shopData.paymentHistory = shopData.paymentHistory.filter(
+    payment => payment.orderId !== id
+  );
 
   try {
     await saveData();
     render();
   } catch (error) {
-    shopData.orders = oldOrders;
-    alert("Could not delete order: " + error.message);
+    console.error(error);
   }
 }
+
+/* ==============================
+   PRINT RECEIPT
+============================== */
+
+function printReceipt(id) {
+  const order = getOrder(id);
+  if (!order) return;
+
+  const customer = getCustomerName(order);
+
+  const receipt = `
+    <html>
+    <head>
+      <title>TailorBook Receipt</title>
+      <style>
+        body { font-family: Arial; padding: 30px; color: #17243b; }
+        h1 { color: #17243b; }
+        .line { border-bottom: 1px solid #ddd; padding: 12px 0; }
+      </style>
+    </head>
+    <body>
+      <h1>${esc(shopData.shopName || "TailorBook")}</h1>
+      <h2>Order Receipt</h2>
+      <div class="line">Customer: ${esc(customer)}</div>
+      <div class="line">Item: ${esc(order.item)}</div>
+      <div class="line">Order date: ${dateText(order.createdAt)}</div>
+      <div class="line">Delivery date: ${dateText(order.deliveryDate)}</div>
+      <div class="line">Total: ${money(order.total)}</div>
+      <div class="line">Paid: ${money(order.paid)}</div>
+      <div class="line">Remaining: ${money(remaining(order))}</div>
+      <div class="line">Status: ${esc(order.status)}</div>
+      <p>Thank you for your business!</p>
+      <script>window.onload = function() { window.print(); };</script>
+    </body>
+    </html>
+  `;
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    notify("Please allow pop-ups to print receipts.");
+    return;
+  }
+
+  printWindow.document.write(receipt);
+  printWindow.document.close();
+}
+
+/* ==============================
+   KHATA / CUSTOMER BALANCES
+============================== */
+
+function renderKhata() {
+  const list = document.getElementById("khataList");
+  if (!list) return;
+
+  if (!shopData.customers.length) {
+    list.innerHTML = "<p>No customer records yet.</p>";
+    return;
+  }
+
+  list.innerHTML = shopData.customers.map(customer => {
+    const orders = shopData.orders.filter(
+      order => order.customerId === customer.id
+    );
+
+    const total = orders.reduce(
+      (sum, order) => sum + Number(order.total || 0), 0
+    );
+
+    const paid = orders.reduce(
+      (sum, order) => sum + Number(order.paid || 0), 0
+    );
+
+    return `
+      <div class="list-card">
+        <div>
+          <strong>${esc(customer.name)}</strong>
+          <p>Phone: ${esc(customer.phone)}</p>
+          <p>Orders: ${orders.length}</p>
+          <p>Total: ${money(total)}</p>
+          <p>Received: ${money(paid)}</p>
+          <p><strong>Pending: ${money(total - paid)}</strong></p>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ==============================
+   DASHBOARD RECENT ORDERS
+============================== */
+
+function renderRecentOrders() {
+  const list = document.getElementById("recentOrders");
+  if (!list) return;
+
+  const recent = [...shopData.orders]
+    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+    .slice(0, 5);
+
+  if (!recent.length) {
+    list.innerHTML = "<p>No recent orders.</p>";
+    return;
+  }
+
+  list.innerHTML = recent.map(order => `
+    <div class="list-card">
+      <div>
+        <strong>${esc(order.item)}</strong>
+        <p>${esc(getCustomerName(order))}</p>
+        <p>${money(order.total)} · ${esc(order.status || "Pending")}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ==============================
+   REPORTS
+============================== */
+
+function renderReports() {
+  const period = document.getElementById("reportPeriod")?.value || "month";
+  const now = new Date();
+
+  let start = new Date(0);
+
+  if (period === "month") {
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+  } else if (period === "week") {
+    start = new Date(now);
+    start.setDate(now.getDate() - 7);
+    start.setHours(0, 0, 0, 0);
+  } else if (period === "year") {
+    start = new Date(now.getFullYear(), 0, 1);
+  }
+
+  const startTime = start.getTime();
+
+  const orders = shopData.orders.filter(order =>
+    Number(order.createdAt || 0) >= startTime
+  );
+
+  const sales = orders.reduce(
+    (sum, order) => sum + Number(order.total || 0), 0
+  );
+
+  const received = shopData.paymentHistory
+    .filter(payment => Number(payment.date || 0) >= startTime)
+    .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+
+  const pending = orders.reduce(
+    (sum, order) => sum + remaining(order), 0
+  );
+
+  setText("reportOrders", orders.length);
+  setText("reportSales", money(sales));
+  setText("reportReceived", money(received));
+  setText("reportPending", money(pending));
+}
+
+function printReports() {
+  window.print();
+}
+
+/* ==============================
+   SEARCH EVENTS
+============================== */
+
+document.addEventListener("input", function(event) {
+  if (event.target.id === "customerSearch") {
+    renderCustomers();
+  }
+
+  if (event.target.id === "orderSearch") {
+    renderOrders();
+  }
+});
+
+/* ==============================
+   INITIAL SETUP
+============================== */
+
+document.addEventListener("DOMContentLoaded", function() {
+  const customerForm = document.getElementById("customerForm");
+  const orderForm = document.getElementById("orderForm");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+
+  if (customerForm) {
+    customerForm.addEventListener("submit", addCustomer);
+  }
+
+  if (orderForm) {
+    orderForm.addEventListener("submit", addOrder);
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", login);
+  }
+
+  if (registerForm) {
+    registerFo
+  shopData.paymentHistory = shopData.paymentHistory.filter(
+    payment => payment.orderId !== id
+  );
+
+  try {
+    await saveData();
+    render();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+/* ==============================
+   PRINT RECEIPT
+============================== */
+
+function printReceipt(id) {
+  const order = getOrder(id);
+  if (!order) return;
+
+  const customer = getCustomerName(order);
+
+  const receipt = `
+    <html>
+    <head>
+      <title>TailorBook Receipt</title>
+      <style>
+        body { font-family: Arial; padding: 30px; color: #17243b; }
+        h1 { color: #17243b; }
+        .line { border-bottom: 1px solid #ddd; padding: 12px 0; }
+      </style>
+    </head>
+    <body>
+      <h1>${esc(shopData.shopName || "TailorBook")}</h1>
+      <h2>Order Receipt</h2>
+      <div class="line">Customer: ${esc(customer)}</div>
+      <div class="line">Item: ${esc(order.item)}</div>
+      <div class="line">Order date: ${dateText(order.createdAt)}</div>
+      <div class="line">Delivery date: ${dateText(order.deliveryDate)}</div>
+      <div class="line">Total: ${money(order.total)}</div>
+      <div class="line">Paid: ${money(order.paid)}</div>
+      <div class="line">Remaining: ${money(remaining(order))}</div>
+      <div class="line">Status: ${esc(order.status)}</div>
+      <p>Thank you for your business!</p>
+      <script>window.onload = function() { window.print(); };</script>
+    </body>
+    </html>
+  `;rm.addEventListener("submit", register);
+  }
+
+  updateCustomerOptions();
+});
 </script>
 
 </body>
