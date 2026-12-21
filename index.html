@@ -431,6 +431,234 @@ body {
   color: var(--text);
   letter-spacing: 0.1px;
 }
+/* PREMIUM NAVIGATION */
+.tabs {
+  display: flex;
+  gap: 10px;
+  padding: 9px;
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px #17243b0d;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #526078;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.tab-btn.active {
+  background: #17243b;
+  color: #ffffff;
+  box-shadow: 0 4px 10px #17243b30;
+}
+
+.tab-btn:hover {
+  background: #f0e8dc;
+  color: #17243b;
+}
+/* PREMIUM DASHBOARD CARDS */
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  border: 1px solid #e9e5dd;
+  border-radius: 16px;
+  padding: 21px;
+  box-shadow: 0 5px 18px #17243b0a;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #17243b14;
+}
+
+.stat-card p {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.stat-card h3 {
+  font-size: 26px;
+  margin-top: 13px;
+}
+
+/* PREMIUM CONTENT PANELS */
+.panel {
+  border: 1px solid #e9e5dd;
+  border-radius: 16px;
+  padding: 23px;
+  box-shadow: 0 5px 20px #17243b08;
+  margin-bottom: 22px;
+}
+
+.panel h3 {
+  font-size: 18px;
+  letter-spacing: -0.2px;
+}
+
+/* PREMIUM INPUTS */
+.field input,
+.field select,
+.searchbox {
+  border: 1px solid #e1e5ec;
+  border-radius: 10px;
+  padding: 13px 14px;
+  background: #fcfcfd;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field input:focus,
+.field select:focus,
+.searchbox:focus {
+  border-color: #cba66b;
+  box-shadow: 0 0 0 3px #cba66b25;
+  outline: none;
+}
+
+/* PREMIUM BUTTONS */
+.action-btn,
+.primary-btn {
+  background: linear-gradient(135deg, #17243b, #2b4261);
+  border-radius: 10px;
+  padding: 13px 19px;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-btn:hover,
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px #17243b25;
+}
+
+/* CUSTOMER AND ORDER CARDS */
+.item,
+.list-card {
+  border: 1px solid #e9e5dd;
+  border-radius: 12px;
+  padding: 16px;
+  background: #ffffff;
+  transition: box-shadow 0.2s ease;
+}
+
+.item:hover,
+.list-card:hover {
+  box-shadow: 0 5px 16px #17243b0d;
+}
+
+/* REPORT CARDS */
+.report-box {
+  background: #fbfaf8;
+  border: 1px solid #eee8dd;
+  border-radius: 13px;
+  padding: 17px;
+}
+
+/* BETTER MOBILE SPACING */
+@media (max-width: 700px) {
+  .stat-card {
+    padding: 16px;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .stat-card h3 {
+    font-size: 22px;
+  }
+}
+/* PREMIUM STATUS BADGES */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: #fff4df;
+  color: #946018;
+  border: 1px solid #f1dfbd;
+}
+
+.status.done {
+  background: #e8f6ee;
+  color: #187747;
+  border-color: #ccebd9;
+}
+
+/* ACTION BUTTON POLISH */
+.action-row button,
+.danger-btn {
+  border-radius: 9px;
+  padding: 9px 13px;
+  transition: 0.2s ease;
+}
+
+.action-row button:hover,
+.danger-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.97);
+}
+
+/* CLEANER HEADINGS */
+.welcome h2 {
+  font-size: 25px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  line-height: 1.6;
+}
+/* FINAL RESPONSIVE POLISH */
+.form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-row button {
+    flex: 1 1 auto;
+  }
+
+  .tabs {
+    gap: 6px;
+    padding: 7px;
+  }
+
+  .tab-btn {
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+}
 </style>
 </head>
 <body>
