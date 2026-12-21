@@ -266,8 +266,20 @@ button {
   margin-top: 10px;
 }
 
-.item strong {
+.item strong,
+.list-card strong {
   color: var(--navy);
+}
+
+.list-card {
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 9px;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .item small {
@@ -492,6 +504,11 @@ button {
         <p>Pending Balance</p>
         <h3 id="totalPending">₹0</h3>
       </div>
+
+      <div class="stat-card">
+        <p>Overdue Orders</p>
+        <h3 id="overdueOrders">0</h3>
+      </div>
     </section>
 
     <nav class="tabs">
@@ -616,6 +633,11 @@ button {
             <small>Order value</small>
             <strong id="reportSales">₹0</strong>
           </div>
+
+          <div class="report-box">
+            <small>Pending balance</small>
+            <strong id="reportPending">₹0</strong>
+          </div>
         </div>
 
         <div id="reportStatus"></div>
@@ -624,11 +646,11 @@ button {
     </section>
   </main>
 </div>
+
 <!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
 /* FIREBASE CONFIGURATION */
 const firebaseConfig = {
@@ -668,10 +690,20 @@ function showAuthMessage(message, isError = true) {
   }
 }
 
-/* REGISTER */
-async function register(event) {
-  event.preventDefault();
+function showRegister() {
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.remove("hidden");
+  showAuthMessage("");
+}
 
+function showLogin() {
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("loginForm").classList.remove("hidden");
+  showAuthMessage("");
+}
+
+/* REGISTER */
+async function register() {
   const ownerName = document.getElementById("registerName").value.trim();
   const shopName = document.getElementById("registerShop").value.trim();
   const email = document.getElementById("registerEmail").value.trim();
@@ -723,9 +755,7 @@ async function register(event) {
 }
 
 /* LOGIN */
-async function login(event) {
-  event.preventDefault();
-
+async function login() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
 
@@ -881,7 +911,10 @@ auth.onAuthStateChanged(async function(user) {
       await loadData();
 
       if (authScreen) authScreen.style.display = "none";
-      if (appScreen) appScreen.style.display = "block";
+      if (appScreen) {
+        appScreen.classList.remove("hidden");
+        appScreen.style.display = "block";
+      }
 
       if (typeof render === "function") {
         render();
@@ -893,7 +926,10 @@ auth.onAuthStateChanged(async function(user) {
 
   } else {
     if (authScreen) authScreen.style.display = "block";
-    if (appScreen) appScreen.style.display = "none";
+    if (appScreen) {
+      appScreen.classList.add("hidden");
+      appScreen.style.display = "none";
+    }
   }
 });
 </script>
@@ -968,7 +1004,8 @@ function showTab(tabName) {
   tabs.forEach(name => {
     const section = document.getElementById(name + "Tab");
     if (section) {
-      section.style.display = name === tabName ? "block" : "none";
+      section.classList.toggle("hidden", name !== tabName);
+      section.style.display = name === tabName ? "block" : "";
     }
   });
 
@@ -1013,8 +1050,8 @@ function render() {
   setText("totalReceived", money(totalReceived));
   setText("totalPending", money(totalPending));
   setText("overdueOrders", overdue);
-  setText("shopTitle", shopData.shopName || "TailorBook");
-  setText("welcomeName", shopData.ownerName || "Welcome");
+  setText("welcomeTitle", "Welcome, " + (shopData.ownerName || "there") + "!");
+  setText("shopSubtitle", shopData.shopName || "Manage your shop with ease.");
 
   renderCustomers();
   renderOrders();
@@ -1031,8 +1068,7 @@ function setText(id, value) {
    CUSTOMERS
 ============================== */
 
-async function addCustomer(event) {
-  event.preventDefault();
+async function addCustomer() {
 
   const name = document.getElementById("customerName").value.trim();
   const phone = document.getElementById("customerPhone").value.trim();
@@ -1051,7 +1087,8 @@ async function addCustomer(event) {
 
   try {
     await saveData();
-    event.target.reset();
+    document.getElementById("customerName").value = "";
+    document.getElementById("customerPhone").value = "";
     render();
     notify("Customer added successfully!");
   } catch (error) {
@@ -1068,8 +1105,8 @@ function renderCustomers() {
   ).toLowerCase();
 
   const customers = shopData.customers.filter(customer =>
-    customer.name.toLowerCase().includes(search) ||
-    String(customer.phone).toLowerCase().includes(search)
+    String(customer.name || "").toLowerCase().includes(search) ||
+    String(customer.phone || "").toLowerCase().includes(search)
   );
 
   if (!customers.length) {
@@ -1153,7 +1190,6 @@ async function deleteCustomer(id) {
     console.error(error);
   }
 }
-
 function customerHistory(id) {
   const customer = getCustomer(id);
   if (!customer) return;
@@ -1194,14 +1230,13 @@ function updateCustomerOptions() {
     ).join("");
 }
 
-async function addOrder(event) {
-  event.preventDefault();
+async function addOrder() {
 
   const customerId = document.getElementById("orderCustomer").value;
   const item = document.getElementById("orderItem").value.trim();
   const total = Number(document.getElementById("orderTotal").value);
   const paid = Number(document.getElementById("orderAdvance").value || 0);
-  const deliveryDate = document.getElementById("deliveryDate").value;
+  const deliveryDate = document.getElementById("orderDate").value;
 
   const customer = getCustomer(customerId);
 
@@ -1246,7 +1281,11 @@ async function addOrder(event) {
 
   try {
     await saveData();
-    event.target.reset();
+    document.getElementById("orderCustomer").value = "";
+    document.getElementById("orderItem").value = "";
+    document.getElementById("orderTotal").value = "";
+    document.getElementById("orderAdvance").value = "";
+    document.getElementById("orderDate").value = "";
     render();
     notify("Order created successfully!");
   } catch (error) {
@@ -1266,7 +1305,7 @@ function renderOrders() {
 
   const orders = [...shopData.orders]
     .filter(order =>
-      getCustomerName(order).toLowerCase().includes(search) ||
+      String(getCustomerName(order)).toLowerCase().includes(search) ||
       String(order.item || "").toLowerCase().includes(search)
     )
     .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -1380,8 +1419,7 @@ async function changeStatus(id) {
   if (!order) return;
 
   const statuses = ["Pending", "In Progress", "Ready", "Delivered"];
-
-  const current = statuses.includes(order.status)
+    const current = statuses.includes(order.status)
     ? order.status
     : "Pending";
 
@@ -1427,7 +1465,6 @@ async function deleteOrder(id) {
     console.error(error);
   }
 }
-
 /* ==============================
    PRINT RECEIPT
 ============================== */
@@ -1460,7 +1497,6 @@ function printReceipt(id) {
       <div class="line">Remaining: ${money(remaining(order))}</div>
       <div class="line">Status: ${esc(order.status)}</div>
       <p>Thank you for your business!</p>
-      <script>window.onload = function() { window.print(); };</script>
     </body>
     </html>
   `;
@@ -1472,6 +1508,9 @@ function printReceipt(id) {
     return;
   }
 
+  printWindow.onload = function() {
+    printWindow.print();
+  };
   printWindow.document.write(receipt);
   printWindow.document.close();
 }
@@ -1612,75 +1651,6 @@ document.addEventListener("input", function(event) {
 ============================== */
 
 document.addEventListener("DOMContentLoaded", function() {
-  const customerForm = document.getElementById("customerForm");
-  const orderForm = document.getElementById("orderForm");
-  const loginForm = document.getElementById("loginForm");
-  const registerForm = document.getElementById("registerForm");
-
-  if (customerForm) {
-    customerForm.addEventListener("submit", addCustomer);
-  }
-
-  if (orderForm) {
-    orderForm.addEventListener("submit", addOrder);
-  }
-
-  if (loginForm) {
-    loginForm.addEventListener("submit", login);
-  }
-
-  if (registerForm) {
-    registerFo
-  shopData.paymentHistory = shopData.paymentHistory.filter(
-    payment => payment.orderId !== id
-  );
-
-  try {
-    await saveData();
-    render();
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-/* ==============================
-   PRINT RECEIPT
-============================== */
-
-function printReceipt(id) {
-  const order = getOrder(id);
-  if (!order) return;
-
-  const customer = getCustomerName(order);
-
-  const receipt = `
-    <html>
-    <head>
-      <title>TailorBook Receipt</title>
-      <style>
-        body { font-family: Arial; padding: 30px; color: #17243b; }
-        h1 { color: #17243b; }
-        .line { border-bottom: 1px solid #ddd; padding: 12px 0; }
-      </style>
-    </head>
-    <body>
-      <h1>${esc(shopData.shopName || "TailorBook")}</h1>
-      <h2>Order Receipt</h2>
-      <div class="line">Customer: ${esc(customer)}</div>
-      <div class="line">Item: ${esc(order.item)}</div>
-      <div class="line">Order date: ${dateText(order.createdAt)}</div>
-      <div class="line">Delivery date: ${dateText(order.deliveryDate)}</div>
-      <div class="line">Total: ${money(order.total)}</div>
-      <div class="line">Paid: ${money(order.paid)}</div>
-      <div class="line">Remaining: ${money(remaining(order))}</div>
-      <div class="line">Status: ${esc(order.status)}</div>
-      <p>Thank you for your business!</p>
-      <script>window.onload = function() { window.print(); };</script>
-    </body>
-    </html>
-  `;rm.addEventListener("submit", register);
-  }
-
   updateCustomerOptions();
 });
 </script>
