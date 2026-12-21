@@ -1657,5 +1657,15 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("TailorBook app is ready!"))
+      .catch((error) => console.error("Service worker error:", error));
+  });
+}
+</script>
+  
 </body>
 </html>
