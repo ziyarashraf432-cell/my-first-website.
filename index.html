@@ -987,6 +987,28 @@ button:active { transform:scale(.98); }
 @media(max-width:680px){.quick-actions{grid-template-columns:1fr}.quick-action{padding:12px}.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{padding:21px}.dashboard-hero-mark{flex-basis:54px;width:54px;height:54px;font-size:27px}.section-heading{align-items:flex-start}.panel-note{padding-top:4px}}
 
 </style>
+<style id="tailorbook-header-stability-fix">
+/* Keep the brand and Logout button in normal page flow on mobile.
+   This prevents the header from sticking/jumping while the page scrolls. */
+.topbar {
+  position: relative !important;
+  top: auto !important;
+  z-index: 5 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Navigation remains usable without overlapping the header. */
+.tabs {
+  position: sticky;
+  top: 0 !important;
+  z-index: 4 !important;
+}
+@media (max-width: 600px) {
+  .topbar { padding-top: 12px; padding-bottom: 12px; }
+  .topbar-inner { min-height: 46px; }
+  .logout-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+</style>
 </head>
 <body>
   <div id="authScreen" class="auth-screen">
