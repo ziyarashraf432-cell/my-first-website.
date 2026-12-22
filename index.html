@@ -715,6 +715,63 @@ body {
     width: auto;
   }
 }
+/* PREMIUM CUSTOMER PICKER */
+.customer-picker {
+  position: relative;
+}
+
+.customer-picker-list {
+  display: none;
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #dce2eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px #17243b20;
+  z-index: 1000;
+}
+
+.customer-picker-list.show {
+  display: block;
+}
+
+.customer-picker-option {
+  padding: 12px 15px;
+  cursor: pointer;
+  border-bottom: 1px solid #edf0f4;
+  color: #17243b;
+}
+
+.customer-picker-option:last-child {
+  border-bottom: none;
+}
+
+.customer-picker-option:hover {
+  background: #f3f5f9;
+}
+
+.customer-picker-option strong {
+  display: block;
+  font-size: 14px;
+}
+
+.customer-picker-option small {
+  display: block;
+  margin-top: 4px;
+  color: #788397;
+  font-size: 12px;
+}
+
+.customer-picker-empty {
+  padding: 14px;
+  color: #788397;
+  font-size: 13px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
@@ -865,13 +922,22 @@ body {
       <div class="panel">
         <h3>Create New Order</h3>
 
-        <div class="form-grid">
-          <div class="field">
-            <label>Customer</label>
-            <select id="orderCustomer">
-              <option value="">Select customer</option>
-            </select>
-          </div>
+      <div class="field customer-picker">
+  <label for="customerPickerSearch">Customer</label>
+
+  <input
+    type="text"
+    id="customerPickerSearch"
+    placeholder="Search customer by name or phone..."
+    autocomplete="off"
+  >
+
+  <div id="customerPickerList" class="customer-picker-list"></div>
+
+  <select id="orderCustomer" class="hidden">
+    <option value="">Select customer</option>
+  </select>
+      </div>
 
           <div class="field">
             <label>Clothing Item</label>
@@ -1550,13 +1616,73 @@ function customerHistory(id) {
 
 function updateCustomerOptions() {
   const select = document.getElementById("orderCustomer");
-  if (!select) return;
+  const search = document.getElementById("customerPickerSearch");
+  const list = document.getElementById("customerPickerList");
+
+  if (!select || !search || !list) return;
 
   select.innerHTML =
     '<option value="">Select Customer</option>' +
     shopData.customers.map(customer =>
       `<option value="${customer.id}">${esc(customer.name)}</option>`
     ).join("");
+
+  function renderCustomerPicker(query = "") {
+    const filtered = shopData.customers.filter(customer => {
+      const name = (customer.name || "").toLowerCase();
+      const phone = (customer.phone || "").toLowerCase();
+      const term = query.toLowerCase();
+
+      return name.includes(term) || phone.includes(term);
+    });
+
+    if (!filtered.length) {
+      list.innerHTML =
+        '<div class="customer-picker-empty">No customers found</div>';
+      list.classList.add("show");
+      return;
+    }
+
+    list.innerHTML = filtered.map(customer => `
+      <div class="customer-picker-option"
+           data-customer-id="${customer.id}">
+        <strong>${esc(customer.name)}</strong>
+        <small>${esc(customer.phone || "No phone number")}</small>
+      </div>
+    `).join("");
+
+    list.classList.add("show");
+  }
+
+  search.oninput = () => {
+    select.value = "";
+    renderCustomerPicker(search.value.trim());
+  };
+
+  search.onfocus = () => {
+    renderCustomerPicker(search.value.trim());
+  };
+
+  list.onclick = event => {
+    const option = event.target.closest(".customer-picker-option");
+    if (!option) return;
+
+    const customer = shopData.customers.find(
+      item => String(item.id) === option.dataset.customerId
+    );
+
+    if (!customer) return;
+
+    select.value = customer.id;
+    search.value = customer.name;
+    list.classList.remove("show");
+  };
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".customer-picker")) {
+      list.classList.remove("show");
+    }
+  });
 }
 
 async function addOrder() {
