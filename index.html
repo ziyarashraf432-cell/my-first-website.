@@ -890,6 +890,102 @@ body {
   font-size: 13px;
   text-align: center;
 }
+
+
+/* ===== TAILORBOOK PREMIUM VISUAL SYSTEM ===== */
+:root {
+  --navy:#111f35; --navy2:#1d3452; --gold:#d5ad72;
+  --bg:#f2f4f8; --white:#fff; --text:#1d2b40; --muted:#78869a;
+  --border:#e4e9f0; --green:#16845a; --red:#c84650;
+}
+html { scroll-behavior:smooth; }
+body { background:linear-gradient(145deg,#f5f7fa 0%,#edf1f6 100%); font-family:Inter,"Segoe UI",Arial,sans-serif; }
+button { transition:transform .16s ease,background .16s ease,box-shadow .16s ease; }
+button:active { transform:scale(.98); }
+.auth-screen { position:relative; overflow:hidden; padding:28px 18px; background:radial-gradient(circle at 12% 12%,#345070 0,transparent 32%),radial-gradient(circle at 90% 85%,#80633f 0,transparent 28%),linear-gradient(135deg,#0e1a2d,#1d3452 58%,#14243b); }
+.auth-screen:before,.auth-screen:after { content:"";position:absolute;border:1px solid #d5ad7230;border-radius:50%;pointer-events:none; }
+.auth-screen:before { width:340px;height:340px;top:-190px;right:-100px; }
+.auth-screen:after { width:260px;height:260px;bottom:-150px;left:-100px; }
+.auth-card { position:relative;z-index:1;max-width:460px;padding:34px 30px 30px;border:1px solid #ffffff24;border-radius:24px;box-shadow:0 28px 80px #050d1c70;background:rgba(255,255,255,.97); }
+.auth-card .brand { display:inline-flex;align-items:center;gap:10px;color:var(--navy);font-size:30px;letter-spacing:-.8px; }
+.auth-card .brand:before { content:"T";display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#e8c995,#bd9257);color:#15243a;font-size:23px;box-shadow:0 5px 14px #cba66b55; }
+.auth-card .subtitle { margin-top:7px;font-size:13px; }
+.auth-card h2 { margin:30px 0 8px;font-size:26px;letter-spacing:-.6px; }
+.auth-card .field { margin-top:18px; }
+.field label { color:#34445b;font-size:12px;letter-spacing:.25px; }
+.field input,.field select,.searchbox { min-height:46px;padding:12px 14px;border:1px solid #dce3ec;border-radius:12px;background:#fbfcfe;color:var(--text);transition:border-color .18s,box-shadow .18s,background .18s; }
+.field input:focus,.field select:focus,.searchbox:focus { border-color:var(--gold);box-shadow:0 0 0 4px #d5ad7226;background:#fff;outline:none; }
+.primary-btn { width:100%;min-height:48px;margin-top:23px;border-radius:12px;background:linear-gradient(135deg,#172941,#263f60);box-shadow:0 9px 18px #17243b25;font-weight:700;letter-spacing:.2px; }
+.primary-btn:hover { background:linear-gradient(135deg,#203956,#304d70); }
+.text-btn { display:block;margin:14px auto 0;text-decoration:none;color:#52647b;font-weight:600; }
+.topbar { position:sticky;top:0;z-index:20;padding:15px 20px;background:rgba(17,31,53,.96);backdrop-filter:blur(14px);box-shadow:0 8px 24px #101e3325;border-bottom:1px solid #ffffff14; }
+.topbar-inner { max-width:1180px; }
+.topbar .brand { font-size:25px;letter-spacing:-.5px;color:#e2bd84; }
+.logout-btn { padding:10px 16px;border:1px solid #d5ad7255;border-radius:11px;background:#d5ad72;color:#15243a;font-size:12px; }
+.container { max-width:1180px;padding:26px 22px 50px; }
+.welcome { margin:10px 0 24px;padding:24px 26px;border-radius:20px;background:linear-gradient(115deg,#172a45,#294665);box-shadow:0 12px 30px #17243b18; }
+.welcome h2 { color:#fff;font-size:25px;letter-spacing:-.5px; }
+.welcome .subtitle { color:#d5dfeb; }
+.stats { grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:22px; }
+.stat-card { position:relative;overflow:hidden;min-height:112px;padding:18px;border:1px solid #e6eaf0;border-radius:17px;background:linear-gradient(155deg,#fff,#fafbfd);box-shadow:0 5px 18px #17243b08; }
+.stat-card:after { content:"";position:absolute;width:58px;height:58px;right:-24px;top:-24px;border-radius:50%;background:#d5ad7224; }
+.stat-card p { font-size:11px;font-weight:700;letter-spacing:.45px;text-transform:uppercase; }
+.stat-card h3 { margin-top:13px;font-size:24px;letter-spacing:-.5px; }
+.tabs { position:sticky;top:75px;z-index:15;gap:7px;margin:0 -2px 20px;padding:9px 2px 12px;background:#f2f4f8ed;backdrop-filter:blur(10px); }
+.tab-btn { flex:0 0 auto;padding:11px 17px;border:1px solid #e1e6ee;border-radius:12px;background:#fff;color:#526176;font-size:13px;font-weight:650;box-shadow:0 3px 9px #17243b08; }
+.tab-btn.active { border-color:var(--navy);background:linear-gradient(135deg,#14243b,#294564);color:#fff;box-shadow:0 6px 15px #17243b25; }
+.panel { margin-bottom:17px;padding:22px;border:1px solid #e5eaf1;border-radius:18px;background:#fff;box-shadow:0 7px 24px #17243b08; }
+.panel h3 { margin-bottom:14px;font-size:17px;letter-spacing:-.2px; }
+.panel .subtitle { line-height:1.55; }
+.form-grid { gap:0 18px; }
+.action-btn { min-height:43px;padding:11px 18px;border-radius:11px;background:linear-gradient(135deg,#172941,#294766);box-shadow:0 5px 12px #17243b1a;font-weight:700; }
+.action-btn:hover { background:#304d70;box-shadow:0 7px 16px #17243b25; }
+.item,.list-card { padding:16px;border:1px solid #e6ebf2;border-radius:14px;background:linear-gradient(145deg,#fff,#fbfcfe);box-shadow:0 3px 12px #17243b06; }
+.list-card { align-items:center; }
+.item strong,.list-card strong { font-size:14px; }
+.item small { line-height:1.65; }
+.action-row button { padding:9px 12px;border:1px solid #e2e8f0;border-radius:9px;background:#f3f6fa;font-size:12px; }
+.action-row button:hover { background:#e8eef5; }
+.action-row .danger,.danger-btn { border:1px solid #f3dadd;background:#fff4f4;color:#bd3f4a; }
+.status { padding:6px 10px;border:1px solid #f1dfbd;background:#fff7e9;color:#93631e;font-weight:700; }
+.status.done { border-color:#cce9dc;background:#eaf8f1;color:#16734f; }
+.searchbox { margin:8px 0 12px; }
+.report-grid { gap:13px; }
+.report-box { padding:17px;border:1px solid #e7ebf1;border-radius:14px;background:linear-gradient(145deg,#fbfcfe,#f3f6fa); }
+.report-box small { font-size:11px;font-weight:700;letter-spacing:.35px;text-transform:uppercase; }
+.report-box strong { display:block;margin-top:9px;font-size:22px; }
+.order-modal { border:1px solid #e8edf4;border-radius:22px;box-shadow:0 28px 90px #07132655; }
+.order-modal-head { padding-bottom:14px;border-bottom:1px solid #edf0f4; }
+.order-modal .field input,.order-modal .field select { min-height:45px;border-radius:11px; }
+.order-modal-actions button { min-height:43px;border-radius:11px;font-weight:700; }
+.customer-picker-list { border:1px solid #e4e9f0;border-radius:12px;box-shadow:0 12px 28px #17243b18; }
+.toast-container { z-index:9999; }
+@media(max-width:900px) { .stats { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) {
+ .container { padding:18px 13px 38px; }
+ .topbar { padding:13px 15px; }
+ .topbar .brand { font-size:22px; }
+ .welcome { padding:20px;border-radius:16px; }
+ .welcome h2 { font-size:22px; }
+ .stats { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+ .stat-card { min-height:100px;padding:14px;border-radius:14px; }
+ .stat-card h3 { font-size:21px; }
+ .tabs { top:66px;gap:6px;margin-bottom:15px; }
+ .tab-btn { padding:10px 13px;font-size:12px; }
+ .panel { padding:17px;border-radius:15px; }
+ .form-grid { grid-template-columns:1fr; }
+ .report-grid { grid-template-columns:1fr 1fr; }
+ .auth-card { padding:27px 21px;border-radius:20px; }
+}
+@media(max-width:360px) { .report-grid { grid-template-columns:1fr; } .stat-card h3 { font-size:19px; } }
+
+
+/* PREMIUM DASHBOARD STAGE 2 */
+.dashboard-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:25px 27px;margin:4px 0 18px;border-radius:20px;background:linear-gradient(120deg,#142238,#263f60);color:#fff;box-shadow:0 12px 28px #17243b20}
+.dashboard-hero h2{font-size:clamp(22px,4vw,30px);margin:7px 0;color:#fff}.dashboard-hero p{font-size:13px;color:#d4dce7;line-height:1.5}.dashboard-eyebrow,.panel-kicker{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#cba66b}.dashboard-hero-mark{display:grid;place-items:center;flex:0 0 68px;width:68px;height:68px;border:1px solid #ffffff35;border-radius:20px;color:#e3c18c;font-size:34px;background:#ffffff0c;transform:rotate(-8deg)}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.quick-action{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;border:1px solid var(--border);border-radius:15px;background:#fff;color:var(--text);box-shadow:0 4px 14px #17243b08;transition:transform .18s,box-shadow .18s}.quick-action:active{transform:scale(.98)}.quick-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#f7f0e5;color:#9b7139;font-size:23px;font-weight:700}.quick-action b,.quick-action small{display:block}.quick-action b{font-size:13px;color:var(--navy)}.quick-action small{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.dashboard-panel{min-width:0}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.section-heading h3{margin-top:5px}.panel-note{font-size:11px;color:var(--muted)}.activity-chart{height:178px;display:flex;align-items:end;justify-content:space-around;gap:9px;padding:14px 4px 0;border-bottom:1px solid var(--border)}.activity-day{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.activity-bar-wrap{height:125px;width:100%;display:flex;align-items:end;justify-content:center}.activity-bar{width:min(26px,70%);min-height:4px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#d9b77f,#b8894e)}.activity-count{font-size:10px;color:var(--muted)}.activity-label{font-size:10px;color:var(--muted)}.upcoming-item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #eef0f3}.upcoming-item:last-child{border-bottom:0}.delivery-date{display:grid;place-items:center;flex:0 0 42px;height:44px;border-radius:11px;background:#f7f0e5;color:#8e6636;font-size:16px;font-weight:800}.delivery-date small{font-size:9px;font-weight:700}.upcoming-copy{min-width:0;flex:1}.upcoming-copy b,.upcoming-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upcoming-copy b{font-size:12px;color:var(--navy)}.upcoming-copy small{font-size:10px;color:var(--muted);margin-top:4px}.subtle-link{background:transparent;color:#9b7139;font-size:11px;font-weight:700;padding:7px}.dashboard-panel .list-card{margin-top:9px}.dashboard-panel .list-card p{margin-top:4px}
+@media(max-width:680px){.quick-actions{grid-template-columns:1fr}.quick-action{padding:12px}.dashboard-grid{grid-template-columns:1fr}.dashboard-hero{padding:21px}.dashboard-hero-mark{flex-basis:54px;width:54px;height:54px;font-size:27px}.section-heading{align-items:flex-start}.panel-note{padding-top:4px}}
+
 </style>
 </head>
 <body>
@@ -1003,9 +1099,31 @@ body {
     </nav>
 
     <section id="dashboardTab">
-      <div class="panel">
-        <h3>Business Overview</h3>
-        <p class="subtitle">Your latest business information will appear here.</p>
+      <div class="dashboard-hero">
+        <div>
+          <span class="dashboard-eyebrow">YOUR WORKSPACE</span>
+          <h2>Shop at a glance</h2>
+          <p>Keep track of orders, customers and deliveries in one place.</p>
+        </div>
+        <div class="dashboard-hero-mark">✂</div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action" onclick="showTab('customers')"><span class="quick-icon">＋</span><span><b>New customer</b><small>Add someone to your directory</small></span></button>
+        <button class="quick-action" onclick="showTab('orders')"><span class="quick-icon">⌁</span><span><b>Create order</b><small>Record a new stitching order</small></span></button>
+        <button class="quick-action" onclick="showTab('khata')"><span class="quick-icon">₹</span><span><b>View khata</b><small>Check outstanding balances</small></span></button>
+      </div>
+      <div class="dashboard-grid">
+        <div class="panel dashboard-panel">
+          <div class="section-heading"><div><span class="panel-kicker">ACTIVITY</span><h3>Order activity</h3></div><span class="panel-note">Last 7 days</span></div>
+          <div id="dashboardActivity" class="activity-chart"></div>
+        </div>
+        <div class="panel dashboard-panel">
+          <div class="section-heading"><div><span class="panel-kicker">COMING UP</span><h3>Upcoming deliveries</h3></div><span class="panel-note">Next 7 days</span></div>
+          <div id="upcomingDeliveries" class="upcoming-list"></div>
+        </div>
+      </div>
+      <div class="panel dashboard-panel">
+        <div class="section-heading"><div><span class="panel-kicker">LATEST UPDATES</span><h3>Recent orders</h3></div><button class="subtle-link" onclick="showTab('orders')">View all orders →</button></div>
         <div id="recentOrders"></div>
       </div>
     </section>
@@ -1575,6 +1693,7 @@ function render() {
   renderOrders();
   renderKhata();
   renderRecentOrders();
+  renderDashboardInsights();
 }
 
 function setText(id, value) {
@@ -2225,6 +2344,40 @@ function renderRecentOrders() {
       </div>
     </div>
   `).join("");
+}
+
+function renderDashboardInsights() {
+  const chart = document.getElementById("dashboardActivity");
+  const upcoming = document.getElementById("upcomingDeliveries");
+  const now = new Date();
+  if (chart) {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const next = new Date(day); next.setDate(day.getDate() + 1);
+      const count = shopData.orders.filter(order => {
+        const raw = Number(order.createdAt || 0);
+        const created = raw ? new Date(raw) : null;
+        return created && !isNaN(created) && created >= day && created < next;
+      }).length;
+      days.push({ label: day.toLocaleDateString(undefined, { weekday: "short" }), count });
+    }
+    const max = Math.max(1, ...days.map(day => day.count));
+    chart.innerHTML = days.map(day => `<div class="activity-day"><span class="activity-count">${day.count}</span><div class="activity-bar-wrap"><div class="activity-bar" style="height:${Math.max(4, day.count / max * 100)}%"></div></div><span class="activity-label">${day.label}</span></div>`).join("");
+  }
+  if (upcoming) {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const end = new Date(start); end.setDate(start.getDate() + 8);
+    const deliveries = shopData.orders.filter(order => {
+      if (!order.deliveryDate || String(order.status || "").toLowerCase() === "delivered") return false;
+      const date = new Date(order.deliveryDate + "T00:00:00");
+      return !isNaN(date) && date >= start && date < end;
+    }).sort((a, b) => String(a.deliveryDate).localeCompare(String(b.deliveryDate))).slice(0, 5);
+    upcoming.innerHTML = deliveries.length ? deliveries.map(order => {
+      const date = new Date(order.deliveryDate + "T00:00:00");
+      return `<div class="upcoming-item"><div class="delivery-date">${date.getDate()}<small>${date.toLocaleDateString(undefined,{month:"short"})}</small></div><div class="upcoming-copy"><b>${esc(order.item || "Order")}</b><small>${esc(getCustomerName(order))} · ${esc(order.status || "Pending")}</small></div></div>`;
+    }).join("") : `<p class="subtitle">No deliveries due in the next 7 days.</p>`;
+  }
 }
 
 /* ==============================
