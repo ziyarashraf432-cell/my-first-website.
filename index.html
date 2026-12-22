@@ -1124,6 +1124,12 @@ body {
   </main>
 </div>
 
+<div id="orderActionModal" class="order-modal-backdrop hidden" onclick="if(event.target===this) closeOrderModal()">
+  <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div id="orderModalContent"></div>
+  </div>
+</div>
+
 <!-- FIREBASE SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2107,12 +2113,6 @@ function printReceipt(id) {
       <div class="line">Status: ${esc(order.status)}</div>
       <p>Thank you for your business!</p>
     
-<div id="orderActionModal" class="order-modal-backdrop hidden" onclick="if(event.target===this) closeOrderModal()">
-  <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
-    <div id="orderModalContent"></div>
-  </div>
-</div>
-
 </body>
     </html>
   `;
