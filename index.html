@@ -409,6 +409,109 @@ button {
     max-width: none;
   }
 }
+
+/* Premium order action modal */
+.order-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(12, 22, 38, .68);
+  backdrop-filter: blur(5px);
+}
+.order-modal-backdrop.hidden { display: none !important; }
+.order-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: min(88vh, 720px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.28);
+  padding: 23px;
+  animation: orderModalIn .18s ease-out;
+}
+@keyframes orderModalIn {
+  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.order-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.order-modal-head h3 { color: var(--navy); font-size: 20px; }
+.order-modal-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.order-modal-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0f2f5;
+  color: var(--navy);
+  font-size: 22px;
+}
+.order-modal .field { margin-top: 14px; }
+.order-modal .field input,
+.order-modal .field select {
+  min-height: 47px;
+  border-radius: 11px;
+  background: #fbfcfe;
+}
+.order-modal-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 15px 0 4px;
+}
+.order-modal-stat {
+  background: #f4f6f9;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+  padding: 12px;
+}
+.order-modal-stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.order-modal-stat strong { color: var(--navy); font-size: 16px; }
+.order-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+.order-modal-actions button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 11px;
+  font-weight: 700;
+}
+.order-modal-cancel { background: #eef1f5; color: var(--navy); }
+.order-modal-save { background: var(--navy); color: #fff; }
+.order-modal-save:hover { background: var(--navy2); }
+.order-modal-error {
+  color: var(--red);
+  font-size: 12px;
+  margin-top: 10px;
+  min-height: 16px;
+}
+@media (max-width: 420px) {
+  .order-modal { padding: 19px; border-radius: 17px; }
+  .order-modal-actions { flex-direction: column-reverse; }
+}
+
 </style>
   <style>
 /* TAILORBOOK PREMIUM REDESIGN */
@@ -1791,114 +1894,166 @@ function renderOrders() {
   `).join("");
 }
 
-async function recordPayment(id) {
+function openOrderModal(type, id) {
   const order = getOrder(id);
   if (!order) return;
 
+  const modal = document.getElementById("orderActionModal");
+  const content = document.getElementById("orderModalContent");
   const balance = remaining(order);
+  const paid = Number(order.paid || 0);
 
-  if (balance <= 0) {
-    notify("This order is already fully paid.");
+  let title = "";
+  let subtitle = "";
+  let fields = "";
+
+  if (type === "edit") {
+    title = "Edit order";
+    subtitle = "Update the clothing item, price and delivery date.";
+    fields = `
+      <div class="field">
+        <label for="orderModalItem">Clothing item</label>
+        <input id="orderModalItem" type="text" value="${esc(order.item || "")}" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="orderModalTotal">Total price (₹)</label>
+        <input id="orderModalTotal" type="number" min="${paid}" step="0.01" value="${Number(order.total || 0)}" required>
+      </div>
+      <div class="field">
+        <label for="orderModalDate">Delivery date</label>
+        <input id="orderModalDate" type="date" value="${esc(order.deliveryDate || "")}">
+      </div>
+    `;
+  } else if (type === "payment") {
+    if (balance <= 0) {
+      notify("This order is already fully paid.");
+      return;
+    }
+    title = "Add payment";
+    subtitle = "Record a payment received for this order.";
+    fields = `
+      <div class="order-modal-summary">
+        <div class="order-modal-stat"><span>Total price</span><strong>${money(order.total)}</strong></div>
+        <div class="order-modal-stat"><span>Already paid</span><strong>${money(paid)}</strong></div>
+        <div class="order-modal-stat"><span>Remaining balance</span><strong>${money(balance)}</strong></div>
+      </div>
+      <div class="field">
+        <label for="orderModalAmount">Payment received (₹)</label>
+        <input id="orderModalAmount" type="number" min="0.01" max="${balance}" step="0.01" placeholder="Enter amount" required>
+      </div>
+    `;
+  } else if (type === "status") {
+    title = "Update order status";
+    subtitle = "Choose the current stage of this order.";
+    const statuses = ["Pending", "In Progress", "Ready", "Delivered"];
+    fields = `
+      <div class="field">
+        <label for="orderModalStatus">Order status</label>
+        <select id="orderModalStatus">
+          ${statuses.map(status => `<option value="${status}" ${((order.status || "Pending") === status) ? "selected" : ""}>${status}</option>`).join("")}
+        </select>
+      </div>
+    `;
+  } else {
     return;
   }
 
-  const amount = Number(
-    prompt("Remaining balance: " + money(balance) + "\nEnter payment amount:")
-  );
+  content.innerHTML = `
+    <div class="order-modal-head">
+      <h3 id="orderModalTitle">${title}</h3>
+      <button type="button" class="order-modal-close" aria-label="Close" onclick="closeOrderModal()">×</button>
+    </div>
+    <p class="order-modal-subtitle">${subtitle}</p>
+    <form id="orderActionForm" onsubmit="submitOrderModal(event, '${type}', '${order.id}')">
+      ${fields}
+      <p id="orderModalError" class="order-modal-error"></p>
+      <div class="order-modal-actions">
+        <button type="button" class="order-modal-cancel" onclick="closeOrderModal()">Cancel</button>
+        <button type="submit" class="order-modal-save">${type === "edit" ? "Save changes" : type === "payment" ? "Record payment" : "Update status"}</button>
+      </div>
+    </form>
+  `;
 
-  if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
-    notify("Please enter a valid payment amount.");
-    return;
+  modal.classList.remove("hidden");
+  const firstInput = content.querySelector("input, select");
+  if (firstInput) firstInput.focus();
+}
+
+function closeOrderModal() {
+  document.getElementById("orderActionModal")?.classList.add("hidden");
+}
+
+async function submitOrderModal(event, type, id) {
+  event.preventDefault();
+  const order = getOrder(id);
+  if (!order) return closeOrderModal();
+
+  const errorBox = document.getElementById("orderModalError");
+  const showError = message => {
+    if (errorBox) errorBox.textContent = message;
+  };
+
+  if (type === "edit") {
+    const item = document.getElementById("orderModalItem").value.trim();
+    const total = Number(document.getElementById("orderModalTotal").value);
+    const deliveryDate = document.getElementById("orderModalDate").value;
+
+    if (!item) return showError("Please enter the clothing item.");
+    if (!Number.isFinite(total) || total < Number(order.paid || 0)) {
+      return showError("Total price cannot be less than the amount already paid.");
+    }
+    order.item = item;
+    order.total = total;
+    order.deliveryDate = deliveryDate;
+  } else if (type === "payment") {
+    const amount = Number(document.getElementById("orderModalAmount").value);
+    const balance = remaining(order);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+      return showError("Enter a payment greater than zero and no more than the remaining balance.");
+    }
+    order.paid = Number(order.paid || 0) + amount;
+    shopData.paymentHistory.push({
+      id: makeId(),
+      orderId: order.id,
+      customerId: order.customerId,
+      amount,
+      date: Date.now()
+    });
+  } else if (type === "status") {
+    order.status = document.getElementById("orderModalStatus").value;
   }
 
-  order.paid = Number(order.paid || 0) + amount;
-
-  shopData.paymentHistory.push({
-    id: makeId(),
-    orderId: order.id,
-    customerId: order.customerId,
-    amount,
-    date: Date.now()
-  });
+  const saveButton = document.querySelector("#orderActionForm .order-modal-save");
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+  }
 
   try {
     await saveData();
+    closeOrderModal();
     render();
-    notify("Payment recorded successfully!");
+    notify(type === "edit" ? "Order updated!" : type === "payment" ? "Payment recorded successfully!" : "Order status updated!");
   } catch (error) {
     console.error(error);
+    showError("Could not save this change. Please check your connection and try again.");
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = type === "edit" ? "Save changes" : type === "payment" ? "Record payment" : "Update status";
+    }
   }
+}
+
+async function recordPayment(id) {
+  openOrderModal("payment", id);
 }
 
 async function editOrder(id) {
-  const order = getOrder(id);
-  if (!order) return;
-
-  const item = prompt("Item name:", order.item);
-  if (item === null) return;
-
-  const total = Number(prompt("Total amount:", order.total));
-  if (!Number.isFinite(total) || total < Number(order.paid || 0)) {
-    notify("Total cannot be less than the amount already paid.");
-    return;
-  }
-
-  const deliveryDate = prompt(
-    "Delivery date (YYYY-MM-DD):",
-    order.deliveryDate || ""
-  );
-
-  if (deliveryDate === null) return;
-
-  if (!item.trim()) {
-    notify("Item name cannot be empty.");
-    return;
-  }
-
-  order.item = item.trim();
-  order.total = total;
-  order.deliveryDate = deliveryDate;
-
-  try {
-    await saveData();
-    render();
-    notify("Order updated!");
-  } catch (error) {
-    console.error(error);
-  }
+  openOrderModal("edit", id);
 }
 
 async function changeStatus(id) {
-  const order = getOrder(id);
-  if (!order) return;
-
-  const statuses = ["Pending", "In Progress", "Ready", "Delivered"];
-    const current = statuses.includes(order.status)
-    ? order.status
-    : "Pending";
-
-  const choice = prompt(
-    "Enter status:\n1. Pending\n2. In Progress\n3. Ready\n4. Delivered",
-    String(statuses.indexOf(current) + 1)
-  );
-
-  if (choice === null) return;
-
-  const index = Number(choice) - 1;
-
-  if (!Number.isInteger(index) || !statuses[index]) {
-    notify("Invalid status.");
-    return;
-  }
-
-  order.status = statuses[index];
-
-  try {
-    await saveData();
-    render();
-  } catch (error) {
-    console.error(error);
-  }
+  openOrderModal("status", id);
 }
 
 async function deleteOrder(id) {
@@ -1951,7 +2106,14 @@ function printReceipt(id) {
       <div class="line">Remaining: ${money(remaining(order))}</div>
       <div class="line">Status: ${esc(order.status)}</div>
       <p>Thank you for your business!</p>
-    </body>
+    
+<div id="orderActionModal" class="order-modal-backdrop hidden" onclick="if(event.target===this) closeOrderModal()">
+  <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+    <div id="orderModalContent"></div>
+  </div>
+</div>
+
+</body>
     </html>
   `;
 
