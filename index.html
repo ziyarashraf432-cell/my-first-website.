@@ -512,6 +512,21 @@ button {
   .order-modal-actions { flex-direction: column-reverse; }
 }
 
+
+/* Custom status choices - no native Android/Chrome picker */
+.status-choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.status-choice { display:flex; align-items:center; gap:9px; padding:13px 12px; border:1px solid var(--border); border-radius:12px; background:#fbfcfe; color:var(--navy); font-weight:650; cursor:pointer; }
+.status-choice input { accent-color:var(--gold); width:18px; height:18px; }
+.status-choice:has(input:checked) { border-color:var(--gold); background:#fbf5eb; box-shadow:0 0 0 2px #cba66b20; }
+.history-summary { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:14px 0; }
+.history-stat { padding:12px; border-radius:12px; background:#f5f7fa; border:1px solid var(--border); }
+.history-stat span { display:block; color:var(--muted); font-size:11px; margin-bottom:5px; }
+.history-stat strong { color:var(--navy); font-size:16px; }
+.history-order { padding:12px; border:1px solid var(--border); border-radius:11px; margin-top:9px; }
+.history-order strong { color:var(--navy); }
+.history-order p { color:var(--muted); font-size:12px; margin-top:5px; }
+@media(max-width:360px){.status-choice-grid{grid-template-columns:1fr;}}
+
 </style>
   <style>
 /* TAILORBOOK PREMIUM REDESIGN */
@@ -1634,36 +1649,49 @@ function renderCustomers() {
   }).join("");
 }
 
-async function editCustomer(id) {
+function editCustomer(id) {
   const customer = getCustomer(id);
   if (!customer) return;
+  const modal = document.getElementById("orderActionModal");
+  const content = document.getElementById("orderModalContent");
+  content.innerHTML = `
+    <div class="order-modal-head">
+      <h3 id="orderModalTitle">Edit customer</h3>
+      <button type="button" class="order-modal-close" aria-label="Close" onclick="closeOrderModal()">×</button>
+    </div>
+    <p class="order-modal-subtitle">Update this customer's contact details.</p>
+    <form onsubmit="submitCustomerEdit(event, '${customer.id}')">
+      <div class="field"><label for="customerModalName">Customer name</label><input id="customerModalName" value="${esc(customer.name || '')}" maxlength="100" required></div>
+      <div class="field"><label for="customerModalPhone">Phone number</label><input id="customerModalPhone" type="tel" value="${esc(customer.phone || '')}" maxlength="30" required></div>
+      <p id="customerModalError" class="order-modal-error"></p>
+      <div class="order-modal-actions"><button type="button" class="order-modal-cancel" onclick="closeOrderModal()">Cancel</button><button type="submit" class="order-modal-save">Save changes</button></div>
+    </form>`;
+  modal.classList.remove("hidden");
+  document.getElementById("customerModalName")?.focus();
+}
 
-  const name = prompt("Customer name:", customer.name);
-  if (name === null) return;
-
-  const phone = prompt("Phone number:", customer.phone);
-  if (phone === null) return;
-
-  if (!name.trim() || !phone.trim()) {
-    notify("Name and phone cannot be empty.");
-    return;
-  }
-
-  customer.name = name.trim();
-  customer.phone = phone.trim();
-
-  shopData.orders.forEach(order => {
-    if (order.customerId === id) {
-      order.customerName = customer.name;
-    }
-  });
-
+async function submitCustomerEdit(event, id) {
+  event.preventDefault();
+  const customer = getCustomer(id);
+  if (!customer) return closeOrderModal();
+  const name = document.getElementById("customerModalName").value.trim();
+  const phone = document.getElementById("customerModalPhone").value.trim();
+  const error = document.getElementById("customerModalError");
+  if (!name || !phone) { error.textContent = "Please enter both name and phone number."; return; }
+  customer.name = name;
+  customer.phone = phone;
+  shopData.orders.forEach(order => { if (order.customerId === id) order.customerName = name; });
+  const button = document.querySelector("#orderModalContent .order-modal-save");
+  if (button) { button.disabled = true; button.textContent = "Saving..."; }
   try {
     await saveData();
+    closeOrderModal();
     render();
-    notify("Customer updated!");
-  } catch (error) {
-    console.error(error);
+    notify("Customer updated successfully!");
+  } catch (err) {
+    console.error(err);
+    error.textContent = "Could not save. Please check your connection and try again.";
+    if (button) { button.disabled = false; button.textContent = "Save changes"; }
   }
 }
 
@@ -1696,26 +1724,25 @@ async function deleteCustomer(id) {
 function customerHistory(id) {
   const customer = getCustomer(id);
   if (!customer) return;
-
-  const orders = shopData.orders.filter(
-    order => order.customerId === id
-  );
-
-  const total = orders.reduce(
-    (sum, order) => sum + Number(order.total || 0), 0
-  );
-
-  const paid = orders.reduce(
-    (sum, order) => sum + Number(order.paid || 0), 0
-  );
-
-  alert(
-    "Customer: " + customer.name +
-    "\nOrders: " + orders.length +
-    "\nTotal: " + money(total) +
-    "\nReceived: " + money(paid) +
-    "\nPending: " + money(total - paid)
-  );
+  const orders = shopData.orders.filter(order => order.customerId === id)
+    .sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  const total = orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const paid = orders.reduce((sum, order) => sum + Number(order.paid || 0), 0);
+  const content = document.getElementById("orderModalContent");
+  const modal = document.getElementById("orderActionModal");
+  content.innerHTML = `
+    <div class="order-modal-head"><h3 id="orderModalTitle">Customer history</h3><button type="button" class="order-modal-close" aria-label="Close" onclick="closeOrderModal()">×</button></div>
+    <p class="order-modal-subtitle">${esc(customer.name)} · ${esc(customer.phone || 'No phone number')}</p>
+    <div class="history-summary">
+      <div class="history-stat"><span>Total orders</span><strong>${orders.length}</strong></div>
+      <div class="history-stat"><span>Order value</span><strong>${money(total)}</strong></div>
+      <div class="history-stat"><span>Received</span><strong>${money(paid)}</strong></div>
+      <div class="history-stat"><span>Pending</span><strong>${money(total-paid)}</strong></div>
+    </div>
+    <h4 style="color:var(--navy);margin-top:16px">Order history</h4>
+    ${orders.length ? orders.map(order => `<div class="history-order"><strong>${esc(order.item || 'Order')}</strong><p>Total ${money(order.total)} · Paid ${money(order.paid)} · Balance ${money(remaining(order))}</p><p>Delivery: ${dateText(order.deliveryDate)} · Status: ${esc(order.status || 'Pending')}</p></div>`).join('') : '<p class="order-modal-subtitle" style="margin-top:12px">No orders for this customer yet.</p>'}
+    <div class="order-modal-actions"><button type="button" class="order-modal-save" onclick="closeOrderModal()">Done</button></div>`;
+  modal.classList.remove("hidden");
 }
 
 /* ==============================
@@ -1954,10 +1981,10 @@ function openOrderModal(type, id) {
     const statuses = ["Pending", "In Progress", "Ready", "Delivered"];
     fields = `
       <div class="field">
-        <label for="orderModalStatus">Order status</label>
-        <select id="orderModalStatus">
-          ${statuses.map(status => `<option value="${status}" ${((order.status || "Pending") === status) ? "selected" : ""}>${status}</option>`).join("")}
-        </select>
+        <label>Choose order status</label>
+        <div class="status-choice-grid">
+          ${statuses.map((status, index) => `<label class="status-choice"><input type="radio" name="orderModalStatus" value="${status}" ${((order.status || "Pending") === status) ? "checked" : ""}><span>${status}</span></label>`).join("")}
+        </div>
       </div>
     `;
   } else {
@@ -2026,7 +2053,7 @@ async function submitOrderModal(event, type, id) {
       date: Date.now()
     });
   } else if (type === "status") {
-    order.status = document.getElementById("orderModalStatus").value;
+    order.status = document.querySelector("input[name=\"orderModalStatus\"]:checked")?.value || "Pending";
   }
 
   const saveButton = document.querySelector("#orderActionForm .order-modal-save");
