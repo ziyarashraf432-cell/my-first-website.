@@ -1116,7 +1116,7 @@ button:active { transform:scale(.98); }
         <div class="field"><label for="phoneOwnerName">Your name</label><input id="phoneOwnerName" type="text" autocomplete="name" placeholder="Enter your name"></div>
         <div class="field"><label for="phoneShopName">Shop name</label><input id="phoneShopName" type="text" placeholder="Enter shop name"></div>
       </div>
-      <div class="field"><label for="authPhoneNumber">Phone number</label><input id="authPhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></div>
+      <div class="field"><label for="authPhoneNumber">Phone number</label><input id="authPhoneNumber" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="Enter 10-digit mobile number"></div>
       <button type="button" class="primary-btn" id="sendPhoneCodeBtn" onclick="sendPhoneCode()">Send verification code</button>
       <div id="phoneOtpArea" class="hidden">
         <div class="field"><label for="authPhoneOtp">6-digit verification code</label><input id="authPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter SMS code"></div>
@@ -1360,7 +1360,7 @@ button:active { transform:scale(.98); }
       <button type="button" class="primary-btn" onclick="linkEmailToCurrentAccount()">Link email to this account</button>
     </div>
     <div id="linkPhonePanel" class="hidden">
-      <div class="field"><label for="linkPhoneNumber">Phone number with country code</label><input id="linkPhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></div>
+      <div class="field"><label for="linkPhoneNumber">Phone number</label><input id="linkPhoneNumber" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="Enter 10-digit mobile number"></div>
       <button type="button" class="primary-btn" onclick="sendLinkPhoneCode()">Send verification code</button>
       <div id="linkPhoneOtpArea" class="hidden">
         <div class="field"><label for="linkPhoneOtp">6-digit verification code</label><input id="linkPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter SMS code"></div>
@@ -1435,6 +1435,16 @@ function showLogin() {
   showAuthMessage("");
 }
 
+/* Indian phone input: accept 10 digits and add +91 automatically. */
+function normalizeIndianPhoneNumber(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("0091")) digits = digits.slice(4);
+  else if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  else if (digits.startsWith("0") && digits.length === 11) digits = digits.slice(1);
+  if (!/^[6-9]\d{9}$/.test(digits)) return null;
+  return "+91" + digits;
+}
+
 /* DUAL AUTHENTICATION: EMAIL OR PHONE */
 let phoneConfirmationResult = null;
 let phoneRecaptchaVerifier = null;
@@ -1483,8 +1493,8 @@ function resetPhoneRecaptcha() {
   const host = document.getElementById("phoneRecaptcha"); if (host) host.innerHTML = "";
 }
 async function sendPhoneCode() {
-  const phone = document.getElementById("authPhoneNumber").value.trim().replace(/[\s()-]/g, "");
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) { showAuthMessage("Enter your full phone number with country code, for example +91 9876543210."); return; }
+  const phone = normalizeIndianPhoneNumber(document.getElementById("authPhoneNumber").value);
+  if (!phone) { showAuthMessage("Enter a valid 10-digit Indian mobile number."); return; }
   if (phoneAuthIntent === "register") {
     if (!document.getElementById("phoneOwnerName").value.trim() || !document.getElementById("phoneShopName").value.trim()) { showAuthMessage("Please enter your name and shop name."); return; }
   }
@@ -1571,9 +1581,9 @@ function resetLinkPhoneRecaptcha() {
 }
 async function sendLinkPhoneCode() {
   const user = auth.currentUser;
-  const phone = document.getElementById("linkPhoneNumber").value.trim().replace(/[\s()-]/g, "");
+  const phone = normalizeIndianPhoneNumber(document.getElementById("linkPhoneNumber").value);
   if (!user) { setAccountLinkMessage("Your session expired. Please sign in again."); return; }
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) { setAccountLinkMessage("Enter your full phone number with country code, for example +91 9876543210."); return; }
+  if (!phone) { setAccountLinkMessage("Enter a valid 10-digit Indian mobile number."); return; }
   try {
     setAccountLinkMessage("Preparing phone verification…", false); resetLinkPhoneRecaptcha();
     linkPhoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier("linkPhoneRecaptcha", { size: "normal" }, auth);
