@@ -143,6 +143,13 @@ button {
   text-decoration: underline;
 }
 
+
+.auth-method-switch{display:flex;gap:8px;margin:22px 0 4px;padding:5px;border:1px solid #e5e8ee;border-radius:13px;background:#f3f5f8}
+.auth-method-btn{flex:1;border:0;border-radius:9px;padding:11px 12px;background:transparent;color:#536174;font-weight:700;cursor:pointer}
+.auth-method-btn.active{background:#fff;color:#17243b;box-shadow:0 2px 8px #17243b18}
+.recaptcha-wrap{display:flex;justify-content:center;overflow:hidden;margin-top:14px}
+#phoneAuthPanel .text-btn{margin-top:12px}
+
 .auth-message {
   margin-top: 15px;
   font-size: 13px;
@@ -1051,7 +1058,8 @@ button:active { transform:scale(.98); }
       </div>
 
       <button class="primary-btn" onclick="login()">Sign In</button>
-      <button class="text-btn" onclick="showRegister()">Create a new account</button>
+      <button class="text-btn" onclick="showRegister()">Create a new account with email</button>
+      <button class="text-btn" onclick="showPhoneRegister()">Create account with phone number</button>
       <br>
       <button class="text-btn" onclick="resetPassword()">Forgot password?</button>
     </div>
@@ -1081,10 +1089,33 @@ button:active { transform:scale(.98); }
       </div>
 
       <button class="primary-btn" onclick="register()">Create Account</button>
+      <button class="text-btn" onclick="showPhoneRegister()">Create account with phone number</button>
       <button class="text-btn" onclick="showLogin()">Already have an account? Sign in</button>
     </div>
 
-    <div id="authMessage" class="auth-message"></div>
+    <div class="auth-method-switch" role="group" aria-label="Account method">
+      <button type="button" class="auth-method-btn active" id="emailMethodBtn" onclick="showEmailAuth()">Email</button>
+      <button type="button" class="auth-method-btn" id="phoneMethodBtn" onclick="showPhoneAuth()">Phone number</button>
+    </div>
+
+    <div id="phoneAuthPanel" class="hidden">
+      <h2 id="phoneAuthHeading">Continue with phone</h2>
+      <p id="phoneAuthDescription">Use your phone number to receive a one-time verification code.</p>
+      <div id="phoneRegisterFields" class="hidden">
+        <div class="field"><label for="phoneOwnerName">Your name</label><input id="phoneOwnerName" type="text" autocomplete="name" placeholder="Enter your name"></div>
+        <div class="field"><label for="phoneShopName">Shop name</label><input id="phoneShopName" type="text" placeholder="Enter shop name"></div>
+      </div>
+      <div class="field"><label for="authPhoneNumber">Phone number</label><input id="authPhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></div>
+      <button type="button" class="primary-btn" id="sendPhoneCodeBtn" onclick="sendPhoneCode()">Send verification code</button>
+      <div id="phoneOtpArea" class="hidden">
+        <div class="field"><label for="authPhoneOtp">6-digit verification code</label><input id="authPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter SMS code"></div>
+        <button type="button" class="primary-btn" onclick="verifyPhoneCode()">Verify and continue</button>
+      </div>
+      <div id="phoneRecaptcha" class="recaptcha-wrap"></div>
+      <button type="button" class="text-btn" onclick="showEmailAuth()">Use email instead</button>
+    </div>
+
+    <div id="authMessage" class="auth-message" aria-live="polite"></div>
   </div>
 </div>
 <div id="toastContainer" class="toast-container"></div>
@@ -1367,6 +1398,112 @@ function showLogin() {
   showAuthMessage("");
 }
 
+/* DUAL AUTHENTICATION: EMAIL OR PHONE */
+let phoneConfirmationResult = null;
+let phoneRecaptchaVerifier = null;
+let phoneAuthIntent = "login";
+
+function showEmailAuth() {
+  document.getElementById("phoneAuthPanel").classList.add("hidden");
+  document.getElementById("emailMethodBtn").classList.add("active");
+  document.getElementById("phoneMethodBtn").classList.remove("active");
+  document.getElementById("loginForm").classList.remove("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+  showAuthMessage("");
+}
+
+function showPhoneAuth() {
+  phoneAuthIntent = "login";
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("phoneAuthPanel").classList.remove("hidden");
+  document.getElementById("phoneRegisterFields").classList.add("hidden");
+  document.getElementById("phoneOtpArea").classList.add("hidden");
+  document.getElementById("phoneAuthHeading").textContent = "Sign in with phone";
+  document.getElementById("phoneAuthDescription").textContent = "Enter your phone number and verify the SMS code.";
+  document.getElementById("sendPhoneCodeBtn").textContent = "Send verification code";
+  document.getElementById("emailMethodBtn").classList.remove("active");
+  document.getElementById("phoneMethodBtn").classList.add("active");
+  showAuthMessage("");
+}
+
+function showPhoneRegister() {
+  phoneAuthIntent = "register";
+  document.getElementById("loginForm").classList.add("hidden");
+  document.getElementById("registerForm").classList.add("hidden");
+  document.getElementById("phoneAuthPanel").classList.remove("hidden");
+  document.getElementById("phoneRegisterFields").classList.remove("hidden");
+  document.getElementById("phoneOtpArea").classList.add("hidden");
+  document.getElementById("phoneAuthHeading").textContent = "Create account with phone";
+  document.getElementById("phoneAuthDescription").textContent = "Add your shop details, then verify your phone by SMS.";
+  document.getElementById("sendPhoneCodeBtn").textContent = "Send verification code";
+  document.getElementById("emailMethodBtn").classList.remove("active");
+  document.getElementById("phoneMethodBtn").classList.add("active");
+  showAuthMessage("");
+}
+
+function resetPhoneRecaptcha() {
+  if (phoneRecaptchaVerifier) {
+    try { phoneRecaptchaVerifier.clear(); } catch (_) {}
+    phoneRecaptchaVerifier = null;
+  }
+  const host = document.getElementById("phoneRecaptcha");
+  if (host) host.innerHTML = "";
+}
+
+async function sendPhoneCode() {
+  const phone = document.getElementById("authPhoneNumber").value.trim().replace(/[\s()-]/g, "");
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    showAuthMessage("Enter your full phone number with country code, for example +91 9876543210.");
+    return;
+  }
+  if (phoneAuthIntent === "register") {
+    const owner = document.getElementById("phoneOwnerName").value.trim();
+    const shop = document.getElementById("phoneShopName").value.trim();
+    if (!owner || !shop) { showAuthMessage("Please enter your name and shop name."); return; }
+  }
+  try {
+    showAuthMessage("Preparing phone verification…", false);
+    resetPhoneRecaptcha();
+    phoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier("phoneRecaptcha", { size: "normal" }, auth);
+    await phoneRecaptchaVerifier.render();
+    phoneConfirmationResult = await auth.signInWithPhoneNumber(phone, phoneRecaptchaVerifier);
+    document.getElementById("phoneOtpArea").classList.remove("hidden");
+    document.getElementById("authPhoneOtp").focus();
+    showAuthMessage("Verification code sent. Check your SMS messages.", false);
+  } catch (error) {
+    resetPhoneRecaptcha();
+    showAuthMessage(error.message || "Could not send the verification code. Please try again.");
+  }
+}
+
+async function verifyPhoneCode() {
+  const code = document.getElementById("authPhoneOtp").value.trim();
+  if (!phoneConfirmationResult) { showAuthMessage("Please request a verification code first."); return; }
+  if (!/^\d{6}$/.test(code)) { showAuthMessage("Enter the 6-digit code sent to your phone."); return; }
+  try {
+    showAuthMessage("Verifying your phone…", false);
+    const result = await phoneConfirmationResult.confirm(code);
+    if (phoneAuthIntent === "register") {
+      const ownerName = document.getElementById("phoneOwnerName").value.trim();
+      const shopName = document.getElementById("phoneShopName").value.trim();
+      const user = result.user;
+      await user.updateProfile({ displayName: ownerName });
+      await db.collection("users").doc(user.uid).set({
+        ownerName, shopName, customers: [], orders: [], paymentHistory: [], createdAt: Date.now(),
+        signInMethod: "phone"
+      }, { merge: true });
+      showAuthMessage("Phone verified and account created! Opening your shop…", false);
+    } else {
+      showAuthMessage("Phone verified. Signing you in…", false);
+    }
+    phoneConfirmationResult = null;
+    resetPhoneRecaptcha();
+  } catch (error) {
+    showAuthMessage(error.message || "The code is incorrect or expired. Please try again.");
+  }
+}
+
 /* REGISTER */
 async function register() {
   const ownerName = document.getElementById("registerName").value.trim();
@@ -1573,7 +1710,7 @@ auth.onAuthStateChanged(async function(user) {
   const bootScreen = document.getElementById("bootScreen");
 
   try {
-    if (user && user.emailVerified) {
+    if (user && (user.emailVerified || user.phoneNumber)) {
       await loadData();
       if (authScreen) authScreen.style.display = "none";
       if (appScreen) {
