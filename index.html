@@ -550,6 +550,17 @@ body.auth-pending #authScreen, body.auth-pending #appScreen { display:none !impo
 .confirm-danger { background:#c83f4b; color:#fff; }
 .confirm-danger:hover { background:#a92f3a; }
 
+
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.account-link-overlay{position:fixed;inset:0;z-index:1000;background:#101827a8;display:flex;align-items:center;justify-content:center;padding:18px}
+.account-link-card{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 18px 55px #0003}
+.account-link-card h2{color:var(--navy);margin-bottom:8px}
+.account-link-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.account-link-card .field{margin-top:14px}
+.account-link-actions{display:flex;gap:10px;margin-top:18px}
+.account-link-actions button{flex:1}
+.secondary-modal-btn{background:#eef1f5;color:var(--navy);padding:13px 16px;border-radius:8px;font-weight:700}
+@media(max-width:600px){.topbar-actions{justify-content:flex-end}.topbar-actions .logout-btn{font-size:12px;padding:9px 10px}}
 </style>
   <style>
 /* TAILORBOOK PREMIUM REDESIGN */
@@ -1126,7 +1137,7 @@ button:active { transform:scale(.98); }
         <div class="brand">TailorBook</div>
         <div class="subtitle" style="color:#dce1ea">Business Manager</div>
       </div>
-      <button class="logout-btn" onclick="logout()">Logout</button>
+      <div class="topbar-actions"><button class="logout-btn" type="button" onclick="openAccountLinking()">Link sign-in method</button><button class="logout-btn" type="button" onclick="logout()">Logout</button></div>
     </div>
   </header>
 
@@ -1335,6 +1346,32 @@ button:active { transform:scale(.98); }
     <div id="orderModalContent"></div>
   </div>
 </div>
+<div id="accountLinkModal" class="account-link-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accountLinkTitle">
+  <div class="account-link-card">
+    <h2 id="accountLinkTitle">Add another sign-in method</h2>
+    <p>Link an email address or phone number to this account. Both methods will then open the same TailorBook records.</p>
+    <div class="auth-method-switch" role="group" aria-label="Sign-in method to link">
+      <button type="button" class="auth-method-btn active" id="linkEmailTab" onclick="showLinkEmail()">Email</button>
+      <button type="button" class="auth-method-btn" id="linkPhoneTab" onclick="showLinkPhone()">Phone</button>
+    </div>
+    <div id="linkEmailPanel">
+      <div class="field"><label for="linkEmail">Email address</label><input id="linkEmail" type="email" autocomplete="email" placeholder="Enter email address"></div>
+      <div class="field"><label for="linkPassword">Password</label><input id="linkPassword" type="password" autocomplete="new-password" placeholder="Create a password (at least 6 characters)"></div>
+      <button type="button" class="primary-btn" onclick="linkEmailToCurrentAccount()">Link email to this account</button>
+    </div>
+    <div id="linkPhonePanel" class="hidden">
+      <div class="field"><label for="linkPhoneNumber">Phone number with country code</label><input id="linkPhoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"></div>
+      <button type="button" class="primary-btn" onclick="sendLinkPhoneCode()">Send verification code</button>
+      <div id="linkPhoneOtpArea" class="hidden">
+        <div class="field"><label for="linkPhoneOtp">6-digit verification code</label><input id="linkPhoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter SMS code"></div>
+        <button type="button" class="primary-btn" onclick="verifyAndLinkPhone()">Verify and link phone</button>
+      </div>
+      <div id="linkPhoneRecaptcha" class="recaptcha-wrap"></div>
+    </div>
+    <div id="accountLinkMessage" class="auth-message" aria-live="polite"></div>
+    <div class="account-link-actions"><button type="button" class="secondary-modal-btn" onclick="closeAccountLinking()">Close</button></div>
+  </div>
+</div>
 <div id="confirmDialog" class="order-modal-backdrop hidden" onclick="if(event.target===this) resolveConfirm(false)">
   <div class="order-modal confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="confirm-icon">!</div><h3 id="confirmTitle">Are you sure?</h3>
@@ -1402,6 +1439,8 @@ function showLogin() {
 let phoneConfirmationResult = null;
 let phoneRecaptchaVerifier = null;
 let phoneAuthIntent = "login";
+let linkPhoneVerificationId = null;
+let linkPhoneRecaptchaVerifier = null;
 
 function showEmailAuth() {
   document.getElementById("phoneAuthPanel").classList.add("hidden");
@@ -1411,7 +1450,6 @@ function showEmailAuth() {
   document.getElementById("registerForm").classList.add("hidden");
   showAuthMessage("");
 }
-
 function showPhoneAuth() {
   phoneAuthIntent = "login";
   document.getElementById("loginForm").classList.add("hidden");
@@ -1426,7 +1464,6 @@ function showPhoneAuth() {
   document.getElementById("phoneMethodBtn").classList.add("active");
   showAuthMessage("");
 }
-
 function showPhoneRegister() {
   phoneAuthIntent = "register";
   document.getElementById("loginForm").classList.add("hidden");
@@ -1441,42 +1478,26 @@ function showPhoneRegister() {
   document.getElementById("phoneMethodBtn").classList.add("active");
   showAuthMessage("");
 }
-
 function resetPhoneRecaptcha() {
-  if (phoneRecaptchaVerifier) {
-    try { phoneRecaptchaVerifier.clear(); } catch (_) {}
-    phoneRecaptchaVerifier = null;
-  }
-  const host = document.getElementById("phoneRecaptcha");
-  if (host) host.innerHTML = "";
+  if (phoneRecaptchaVerifier) { try { phoneRecaptchaVerifier.clear(); } catch (_) {} phoneRecaptchaVerifier = null; }
+  const host = document.getElementById("phoneRecaptcha"); if (host) host.innerHTML = "";
 }
-
 async function sendPhoneCode() {
   const phone = document.getElementById("authPhoneNumber").value.trim().replace(/[\s()-]/g, "");
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-    showAuthMessage("Enter your full phone number with country code, for example +91 9876543210.");
-    return;
-  }
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) { showAuthMessage("Enter your full phone number with country code, for example +91 9876543210."); return; }
   if (phoneAuthIntent === "register") {
-    const owner = document.getElementById("phoneOwnerName").value.trim();
-    const shop = document.getElementById("phoneShopName").value.trim();
-    if (!owner || !shop) { showAuthMessage("Please enter your name and shop name."); return; }
+    if (!document.getElementById("phoneOwnerName").value.trim() || !document.getElementById("phoneShopName").value.trim()) { showAuthMessage("Please enter your name and shop name."); return; }
   }
   try {
-    showAuthMessage("Preparing phone verification…", false);
-    resetPhoneRecaptcha();
+    showAuthMessage("Preparing phone verification…", false); resetPhoneRecaptcha();
     phoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier("phoneRecaptcha", { size: "normal" }, auth);
     await phoneRecaptchaVerifier.render();
     phoneConfirmationResult = await auth.signInWithPhoneNumber(phone, phoneRecaptchaVerifier);
     document.getElementById("phoneOtpArea").classList.remove("hidden");
     document.getElementById("authPhoneOtp").focus();
     showAuthMessage("Verification code sent. Check your SMS messages.", false);
-  } catch (error) {
-    resetPhoneRecaptcha();
-    showAuthMessage(error.message || "Could not send the verification code. Please try again.");
-  }
+  } catch (error) { resetPhoneRecaptcha(); showAuthMessage(error.message || "Could not send the verification code. Please try again."); }
 }
-
 async function verifyPhoneCode() {
   const code = document.getElementById("authPhoneOtp").value.trim();
   if (!phoneConfirmationResult) { showAuthMessage("Please request a verification code first."); return; }
@@ -1487,20 +1508,97 @@ async function verifyPhoneCode() {
     if (phoneAuthIntent === "register") {
       const ownerName = document.getElementById("phoneOwnerName").value.trim();
       const shopName = document.getElementById("phoneShopName").value.trim();
-      const user = result.user;
-      await user.updateProfile({ displayName: ownerName });
-      await db.collection("users").doc(user.uid).set({
-        ownerName, shopName, customers: [], orders: [], paymentHistory: [], createdAt: Date.now(),
-        signInMethod: "phone"
-      }, { merge: true });
-      showAuthMessage("Phone verified and account created! Opening your shop…", false);
-    } else {
-      showAuthMessage("Phone verified. Signing you in…", false);
-    }
-    phoneConfirmationResult = null;
-    resetPhoneRecaptcha();
+      const userRef = db.collection("users").doc(result.user.uid);
+      const existingDoc = await userRef.get();
+      if (existingDoc.exists) {
+        showAuthMessage("This phone number already has a TailorBook account. You are signed in to that account; its records were kept.", false);
+      } else {
+        await result.user.updateProfile({ displayName: ownerName });
+        await userRef.set({ ownerName, shopName, customers: [], orders: [], paymentHistory: [], createdAt: Date.now() });
+        showAuthMessage("Phone verified and account created! Opening your shop…", false);
+      }
+    } else { showAuthMessage("Phone verified. Signing you in…", false); }
+    phoneConfirmationResult = null; resetPhoneRecaptcha();
+  } catch (error) { showAuthMessage(error.message || "The code is incorrect or expired. Please try again."); }
+}
+
+/* LINK A SECOND CREDENTIAL TO THE CURRENT FIREBASE USER */
+function openAccountLinking() {
+  if (!auth.currentUser) { notify("Please sign in first."); return; }
+  document.getElementById("accountLinkModal").classList.remove("hidden");
+  showLinkEmail(); setAccountLinkMessage("");
+}
+function closeAccountLinking() {
+  document.getElementById("accountLinkModal").classList.add("hidden");
+  resetLinkPhoneRecaptcha(); linkPhoneVerificationId = null;
+}
+function setAccountLinkMessage(message, isError = true) {
+  const box = document.getElementById("accountLinkMessage");
+  if (box) { box.textContent = message; box.style.color = isError ? "#c0392b" : "#218838"; }
+}
+function showLinkEmail() {
+  document.getElementById("linkEmailPanel").classList.remove("hidden");
+  document.getElementById("linkPhonePanel").classList.add("hidden");
+  document.getElementById("linkEmailTab").classList.add("active");
+  document.getElementById("linkPhoneTab").classList.remove("active"); setAccountLinkMessage("");
+}
+function showLinkPhone() {
+  document.getElementById("linkEmailPanel").classList.add("hidden");
+  document.getElementById("linkPhonePanel").classList.remove("hidden");
+  document.getElementById("linkEmailTab").classList.remove("active");
+  document.getElementById("linkPhoneTab").classList.add("active"); setAccountLinkMessage("");
+}
+async function linkEmailToCurrentAccount() {
+  const user = auth.currentUser;
+  const email = document.getElementById("linkEmail").value.trim();
+  const password = document.getElementById("linkPassword").value;
+  if (!user) { setAccountLinkMessage("Your session expired. Please sign in again."); return; }
+  if (!email || password.length < 6) { setAccountLinkMessage("Enter a valid email and a password of at least 6 characters."); return; }
+  try {
+    setAccountLinkMessage("Linking email to your existing account…", false);
+    const credential = firebase.auth.EmailAuthProvider.credential(email, password);
+    const result = await user.linkWithCredential(credential);
+    await result.user.sendEmailVerification();
+    setAccountLinkMessage("Email linked to this account. Check your inbox and Spam folder to verify it. Your shop records remain on this account.", false);
   } catch (error) {
-    showAuthMessage(error.message || "The code is incorrect or expired. Please try again.");
+    if (error.code === "auth/credential-already-in-use" || error.code === "auth/email-already-in-use") setAccountLinkMessage("That email already belongs to another Firebase account. Nothing was merged or overwritten. Sign in to the account that owns it before deciding how to combine accounts.");
+    else setAccountLinkMessage(error.message || "Could not link this email. Please try again.");
+  }
+}
+function resetLinkPhoneRecaptcha() {
+  if (linkPhoneRecaptchaVerifier) { try { linkPhoneRecaptchaVerifier.clear(); } catch (_) {} linkPhoneRecaptchaVerifier = null; }
+  const host = document.getElementById("linkPhoneRecaptcha"); if (host) host.innerHTML = "";
+}
+async function sendLinkPhoneCode() {
+  const user = auth.currentUser;
+  const phone = document.getElementById("linkPhoneNumber").value.trim().replace(/[\s()-]/g, "");
+  if (!user) { setAccountLinkMessage("Your session expired. Please sign in again."); return; }
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) { setAccountLinkMessage("Enter your full phone number with country code, for example +91 9876543210."); return; }
+  try {
+    setAccountLinkMessage("Preparing phone verification…", false); resetLinkPhoneRecaptcha();
+    linkPhoneRecaptchaVerifier = new firebase.auth.RecaptchaVerifier("linkPhoneRecaptcha", { size: "normal" }, auth);
+    await linkPhoneRecaptchaVerifier.render();
+    const provider = new firebase.auth.PhoneAuthProvider();
+    linkPhoneVerificationId = await provider.verifyPhoneNumber(phone, linkPhoneRecaptchaVerifier);
+    document.getElementById("linkPhoneOtpArea").classList.remove("hidden");
+    setAccountLinkMessage("Verification code sent. Enter the SMS code below.", false);
+  } catch (error) { resetLinkPhoneRecaptcha(); setAccountLinkMessage(error.message || "Could not send the verification code."); }
+}
+async function verifyAndLinkPhone() {
+  const user = auth.currentUser;
+  const code = document.getElementById("linkPhoneOtp").value.trim();
+  if (!user) { setAccountLinkMessage("Your session expired. Please sign in again."); return; }
+  if (!linkPhoneVerificationId) { setAccountLinkMessage("Please request a verification code first."); return; }
+  if (!/^\d{6}$/.test(code)) { setAccountLinkMessage("Enter the 6-digit verification code."); return; }
+  try {
+    setAccountLinkMessage("Verifying and linking phone…", false);
+    const credential = firebase.auth.PhoneAuthProvider.credential(linkPhoneVerificationId, code);
+    const result = await user.linkWithCredential(credential);
+    currentUser = result.user; linkPhoneVerificationId = null; resetLinkPhoneRecaptcha();
+    setAccountLinkMessage("Phone number linked successfully. You can now sign in to this same account with either method.", false);
+  } catch (error) {
+    if (error.code === "auth/credential-already-in-use" || error.code === "auth/phone-number-already-exists") setAccountLinkMessage("That phone number already belongs to another Firebase account. Nothing was merged or overwritten. Sign in to the account that owns it before deciding how to combine accounts.");
+    else setAccountLinkMessage(error.message || "Could not link this phone number.");
   }
 }
 
